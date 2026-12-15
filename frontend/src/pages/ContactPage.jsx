@@ -29,9 +29,9 @@ export default function ContactPage() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
-      className="min-h-screen bg-[#F4F5F7] pt-24 pb-12"
+      className="min-h-screen bg-[#F4F5F7] pt-28 sm:pt-32 pb-16"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-8 space-y-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8 space-y-10">
         <div className="text-center max-w-2xl mx-auto">
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#C8102E]">
             Direct Factory Connect

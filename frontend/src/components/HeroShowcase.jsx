@@ -20,7 +20,7 @@ export default function HeroShowcase() {
   return (
     <section
       id="home"
-      className="relative min-h-[92vh] flex flex-col justify-between bg-[#F4F5F7] pt-22 overflow-hidden"
+      className="relative min-h-[94vh] flex flex-col justify-between bg-[#F4F5F7] pt-28 sm:pt-30 overflow-hidden"
     >
       {/* Subtle Studio Radial Spotlight */}
       <div

@@ -1,0 +1,188 @@
+/* Branded Interactive Book — Vijay Buffet Stall Manufacturing */
+
+.vijay-book-section {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #230910 0%, #141416 58%, #0b0b0d 100%);
+}
+
+.vijay-book-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(139, 26, 43, 0.28), transparent 48%),
+    radial-gradient(circle at 80% 70%, rgba(212, 175, 55, 0.14), transparent 50%);
+}
+
+.vijay-book-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+}
+
+.vijay-book-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.65));
+}
+
+/* Sliding Gold/Crimson Bookmark Ribbon */
+.vijay-bookmark-tab {
+  position: absolute;
+  top: -14px;
+  left: 360px;
+  z-index: 40;
+  width: 40px;
+  padding: 14px 6px 22px;
+  border: none;
+  cursor: pointer;
+  color: #141416;
+  background: linear-gradient(90deg, #b88c1a 0%, #f5b800 45%, #ffe07d 60%, #a67c10 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%);
+  filter: drop-shadow(3px 5px 8px rgba(0, 0, 0, 0.5));
+  transition:
+    left 0.8s cubic-bezier(0.45, 0, 0.25, 1),
+    transform 0.25s ease,
+    filter 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.vijay-bookmark-tab.is-open {
+  left: 815px;
+}
+
+.vijay-bookmark-tab:hover {
+  transform: translateY(4px);
+  filter: drop-shadow(3px 8px 12px rgba(245, 184, 0, 0.45));
+}
+
+@media (max-width: 1024px) {
+  .vijay-bookmark-tab {
+    display: none;
+  }
+}
+
+/* PageFlip container & page cursor */
+.vijay-flipbook {
+  margin: 0 auto;
+}
+
+.vijay-flipbook .stf__item {
+  user-select: none;
+}
+
+.vijay-page {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+  box-sizing: border-box;
+}
+
+.vijay-page:active {
+  cursor: grabbing;
+}
+
+/* Hard Cover (Royal Crimson Leather + Gold Filigree) */
+.vijay-cover {
+  position: relative;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(200, 16, 46, 0.35), transparent 55%),
+    linear-gradient(145deg, #6d1221 0%, #8b1a2b 42%, #540d18 100%);
+  color: #fcf8ef;
+  box-shadow:
+    inset 0 0 40px rgba(0, 0, 0, 0.55),
+    inset 4px 0 14px rgba(255, 255, 255, 0.12);
+}
+
+.vijay-cover-border {
+  position: absolute;
+  inset: 14px;
+  border: 1.5px solid rgba(212, 175, 55, 0.72);
+  pointer-events: none;
+}
+
+.vijay-cover-border::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(245, 184, 0, 0.32);
+}
+
+/* Brass/Gold Clasp on front cover right edge */
+.vijay-cover-clasp {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 64px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(180deg, #b88c1a 0%, #f5b800 50%, #99700e 100%);
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.45), inset 1px 0 2px rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 236, 170, 0.5);
+  border-right: none;
+}
+
+/* Soft Inner Parchment Pages */
+.vijay-paper-left {
+  background:
+    linear-gradient(90deg, #efe7d6 0%, #fbf7ee 18%, #fcf9f2 88%, #e5dac5 100%);
+  box-shadow: inset -14px 0 24px -12px rgba(20, 20, 22, 0.22);
+}
+
+.vijay-paper-right {
+  background:
+    linear-gradient(90deg, #e5dac5 0%, #fcf9f2 12%, #fbf7ee 82%, #efe7d6 100%);
+  box-shadow: inset 14px 0 24px -12px rgba(20, 20, 22, 0.22);
+}
+
+.vijay-dropcap::first-letter {
+  float: left;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 3.1rem;
+  line-height: 0.82;
+  font-weight: 700;
+  color: #8b1a2b;
+  padding-right: 0.5rem;
+  padding-top: 0.15rem;
+}
+
+/* Nav Circle Buttons */
+.vijay-book-nav-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(139, 26, 43, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #fcf8ef;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.vijay-book-nav-btn:hover:not(:disabled) {
+  background: #c8102e;
+  transform: scale(1.07);
+}
+
+.vijay-book-nav-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
