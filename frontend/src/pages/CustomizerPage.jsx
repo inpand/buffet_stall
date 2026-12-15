@@ -73,16 +73,16 @@ export default function CustomizerPage() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#C8102E]">
-            3-Craft Customizer Studio
+          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#C8102E]">
+            Custom Stall Configurator
           </p>
-          <h1 className="font-editorial mt-2 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#141416]">
-            Configure Your{" "}
-            <span className="italic text-[#8B1A2B]">Signature Stall.</span>
+          <h1 className="font-editorial mt-2 text-3xl sm:text-5xl font-bold tracking-tight text-[#141416]">
+            Build Your{" "}
+            <span className="italic text-[#8B1A2B]">Custom Counter.</span>
           </h1>
-          <p className="mt-2 text-sm text-[#52525B]">
+          <p className="mt-2 text-sm text-[#3F3F46]">
             Select finish, steel grade, modular span, LED lighting, and your
-            custom catering name board to generate an instant factory spec sheet.
+            catering name board for an instant factory estimate.
           </p>
         </div>
 
@@ -129,7 +129,7 @@ export default function CustomizerPage() {
 
             <div className="mt-6">
               <p className="text-xs font-bold uppercase tracking-wider text-[#71717A]">
-                1. Choose Finish & Jali Theme
+                Finish &amp; Jali Theme
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-3.5">
                 {CUSTOMIZER_FINISHES.map((finish) => {
@@ -168,7 +168,7 @@ export default function CustomizerPage() {
           >
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#71717A]">
-                2. Modular Length
+                Modular Length
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {LENGTH_OPTIONS.map((len) => (
@@ -196,7 +196,7 @@ export default function CustomizerPage() {
 
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#71717A]">
-                3. Stainless Steel Grade
+                Stainless Steel Grade
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {STEEL_GRADES.map((gr) => (
@@ -217,7 +217,7 @@ export default function CustomizerPage() {
 
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#71717A]">
-                4. LED Illumination System
+                LED Illumination System
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {LED_MODES.map((led) => (
