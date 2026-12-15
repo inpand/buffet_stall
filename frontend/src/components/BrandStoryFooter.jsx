@@ -60,7 +60,7 @@ export function HomeStoryBanner() {
             viewport={{ once: true }}
             className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#F5B800]"
           >
-            VIJAY BUFFET STALL MANUFACTURING • COIMBATORE
+            Coimbatore to South India
           </motion.p>
 
           <motion.h2
@@ -250,12 +250,20 @@ export default function BrandStoryFooter() {
         </div>
 
         {/* Bottom Copyright Strip */}
-        <div className="mt-10 border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-500">
+        <div className="mt-10 border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-400">
           <p>
-            © {CURRENT_YEAR} {BRAND_INFO.name}, Coimbatore. All rights
-            reserved.
+            © {CURRENT_YEAR} {BRAND_INFO.name}. All rights reserved. | Crafted
+            by{" "}
+            <a
+              href="https://www.inpand.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[#F5B800] underline-offset-4 hover:underline"
+            >
+              Inpand Technologies
+            </a>
           </p>
-          <p>
+          <p className="text-zinc-500">
             Certified SS 304 • HSG CNC Laser Cutting • Pan-South India Dispatch
           </p>
         </div>

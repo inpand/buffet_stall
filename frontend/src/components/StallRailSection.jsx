@@ -25,14 +25,25 @@ export default function StallRailSection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
         {/* Clean Minimal Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6"
+        >
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#C8102E]">
-              Workshop Collection
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#C8102E]">
+              Crafted For Real Catering Teams
             </p>
-            <h2 className="font-editorial mt-1 text-3xl sm:text-5xl font-bold text-[#141416]">
+            <h2 className="font-editorial mt-1.5 text-3xl sm:text-5xl font-bold tracking-tight text-[#141416]">
               Featured <span className="italic text-[#8B1A2B]">Stalls.</span>
             </h2>
+            <p className="mt-2 max-w-xl text-sm text-[#3F3F46] leading-relaxed">
+              From 2026–27 illuminated wedding arches to heavy-duty SS 304 live
+              counters and backlit catering name boards — engineered modular for
+              fast mandapam setup.
+            </p>
           </div>
 
           {/* Category Filter Pills + Arrows */}
@@ -78,7 +89,7 @@ export default function StallRailSection() {
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Clean Responsive Horizontal Card Track */}
         <motion.div

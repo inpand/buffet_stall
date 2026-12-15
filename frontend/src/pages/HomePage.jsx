@@ -2,8 +2,10 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import HeroShowcase from "../components/HeroShowcase";
+import AboutHomeSection from "../components/AboutHomeSection";
 import StallRailSection from "../components/StallRailSection";
 import FannedArcCarousel from "../components/FannedArcCarousel";
+import ClientReviewsSection from "../components/ClientReviewsSection";
 import { HomeStoryBanner } from "../components/BrandStoryFooter";
 
 export default function HomePage() {
@@ -15,6 +17,7 @@ export default function HomePage() {
       transition={{ duration: 0.3, ease: "easeOut" }}
     >
       <HeroShowcase />
+      <AboutHomeSection />
       <StallRailSection />
       <div className="bg-white pb-10 text-center">
         <Link
@@ -26,6 +29,7 @@ export default function HomePage() {
         </Link>
       </div>
       <FannedArcCarousel />
+      <ClientReviewsSection />
       <HomeStoryBanner />
     </motion.div>
   );

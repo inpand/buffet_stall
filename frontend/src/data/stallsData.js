@@ -43,11 +43,11 @@ export const HERO_MODELS = [
     badge: "Modern Luxury",
   },
   {
-    id: "swan-arch-night",
-    title: "Grand Pergola & Swan Arch Stall",
-    subtitle: "Warm Ambient Canopy • Heavy-Duty Event Frame",
-    image: "/images/stalls/model_3988.jpg",
-    badge: "Grand Wedding",
+    id: "emerald-cart-theme",
+    title: "Emerald Cart-Wheel Counter",
+    subtitle: "Fluted Emerald & Gold U-Arc • Spoked Wheels",
+    image: "/images/stalls/premium_cart.jpg",
+    badge: "Theme Cart",
   },
 ];
 

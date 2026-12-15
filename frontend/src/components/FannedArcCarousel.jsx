@@ -1,11 +1,37 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
 import { ARC_SHOWCASE_CARDS, BRAND_INFO } from "../data/stallsData";
 
 export default function FannedArcCarousel() {
   const [activeIndex, setActiveIndex] = useState(2);
+  const [hasPopped, setHasPopped] = useState(false);
+  const [isSpread, setIsSpread] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const stageRef = useRef(null);
+  const inView = useInView(stageRef, { once: true, amount: 0.3 });
   const total = ARC_SHOWCASE_CARDS.length;
+
+  // Stage 1: Center card pops in -> Stage 2: Side cards suddenly spread out ("saratu-nu")
+  useEffect(() => {
+    if (!inView) return;
+    const popTimer = setTimeout(() => setHasPopped(true), 80);
+    const spreadTimer = setTimeout(() => setIsSpread(true), 520);
+    return () => {
+      clearTimeout(popTimer);
+      clearTimeout(spreadTimer);
+    };
+  }, [inView]);
+
+  // Stage 3: Slow automatic one-by-one cycling after spread completes
+  useEffect(() => {
+    if (!isSpread || isPaused) return;
+    const interval = setInterval(() => {
+      setActiveIndex((i) => (i + 1) % total);
+    }, 3200);
+    return () => clearInterval(interval);
+  }, [isSpread, isPaused, total]);
 
   const prev = () => setActiveIndex((i) => (i - 1 + total) % total);
   const next = () => setActiveIndex((i) => (i + 1) % total);
@@ -17,18 +43,32 @@ export default function FannedArcCarousel() {
       id="arc-showcase"
       className="relative py-12 sm:py-16 bg-[#F4F5F7] overflow-hidden"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-8 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#C8102E]">
-          Signature Silhouettes
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.45 }}
+        className="mx-auto max-w-7xl px-4 sm:px-8 text-center"
+      >
+        <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#C8102E]">
+          The Banquet Centerpiece
         </p>
-        <h2 className="font-editorial mt-2 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#141416]">
+        <h2 className="font-editorial mt-1.5 text-3xl sm:text-5xl font-bold tracking-tight text-[#141416]">
           Signature Stall <span className="italic text-[#8B1A2B]">Silhouettes.</span>
         </h2>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-[#3F3F46] leading-relaxed">
+          Every silhouette is argon TIG-welded, fiber-laser etched, and 24-hour
+          LED tested before leaving our Coimbatore shop floor.
+        </p>
 
         {/* Fanned 3D Card Arc Stage */}
-        <div className="relative mx-auto mt-8 h-[340px] sm:h-[395px] max-w-5xl flex items-center justify-center">
+        <div
+          ref={stageRef}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          className="relative mx-auto mt-8 h-[340px] sm:h-[395px] max-w-5xl flex items-center justify-center"
+        >
           {ARC_SHOWCASE_CARDS.map((card, idx) => {
-            // Circular offset relative to activeIndex (-3..+3)
             let offset = idx - activeIndex;
             if (offset > total / 2) offset -= total;
             if (offset < -total / 2) offset += total;
@@ -37,27 +77,45 @@ export default function FannedArcCarousel() {
             const isVisible = abs <= 3;
             const isCenter = offset === 0;
 
-            const translateX = offset * 135;
-            const translateY = abs * abs * 14; // parabolic arc drop
-            const rotateZ = offset * 7.5; // fanned tilt
-            const scale = isCenter ? 1.05 : Math.max(0.72, 1 - abs * 0.11);
+            // Before spread: all cards sit tucked behind center card; only center pops in
+            const targetX = isSpread ? offset * 135 : 0;
+            const targetY = isSpread ? abs * abs * 14 : 0;
+            const targetRotate = isSpread ? offset * 7.5 : 0;
+            const targetScale = !hasPopped
+              ? 0.72
+              : isCenter
+                ? 1.05
+                : isSpread
+                  ? Math.max(0.72, 1 - abs * 0.11)
+                  : 0.92;
+            const targetOpacity = !hasPopped
+              ? 0
+              : isCenter
+                ? 1
+                : isSpread && isVisible
+                  ? Math.max(0.38, 1 - abs * 0.22)
+                  : 0;
             const zIndex = 20 - abs;
-            const opacity = isVisible ? Math.max(0.35, 1 - abs * 0.22) : 0;
 
             return (
               <motion.div
                 key={card.id}
                 onClick={() => setActiveIndex(idx)}
+                initial={{ x: 0, y: 20, rotate: 0, scale: 0.72, opacity: 0 }}
                 animate={{
-                  x: translateX,
-                  y: translateY,
-                  rotate: rotateZ,
-                  scale,
-                  opacity,
+                  x: targetX,
+                  y: targetY,
+                  rotate: targetRotate,
+                  scale: targetScale,
+                  opacity: targetOpacity,
                   zIndex,
                 }}
-                transition={{ type: "spring", stiffness: 260, damping: 24 }}
-                style={{ pointerEvents: isVisible ? "auto" : "none" }}
+                transition={{
+                  type: "spring",
+                  stiffness: isSpread ? 230 : 300,
+                  damping: isSpread ? 22 : 20,
+                }}
+                style={{ pointerEvents: isSpread && isVisible ? "auto" : isCenter ? "auto" : "none" }}
                 className={`absolute w-[210px] sm:w-[260px] aspect-[3/4] overflow-hidden rounded-[1.75rem] bg-white p-2 shadow-[0_24px_60px_rgba(0,0,0,0.16)] cursor-pointer ${
                   isCenter
                     ? "ring-2 ring-[#C8102E]"
@@ -123,7 +181,7 @@ export default function FannedArcCarousel() {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
