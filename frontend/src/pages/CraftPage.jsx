@@ -14,9 +14,9 @@ export default function CraftPage() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="min-h-screen bg-[#F4F5F7] pt-24 pb-12"
+      className="min-h-screen bg-[#F4F5F7] pt-28 sm:pt-32 pb-16"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-8 space-y-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8 space-y-14">
         {/* Hero Header */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <motion.div
