@@ -80,6 +80,13 @@
 /* PageFlip container & page cursor */
 .vijay-flipbook {
   margin: 0 auto;
+  max-width: 100% !important;
+}
+
+.vijay-book-frame,
+.vijay-flipbook .stf__parent,
+.vijay-flipbook .stf__wrapper {
+  max-width: 100% !important;
 }
 
 .vijay-flipbook .stf__item {

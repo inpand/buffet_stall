@@ -80,10 +80,10 @@ export default function FloatingNavbar() {
         </div>
 
         {/* Right Actions: Yellow CTA Pill + Mobile Menu */}
-        <div className="flex items-center gap-2 pr-1">
+        <div className="flex items-center gap-1.5 sm:gap-2 pr-0.5 sm:pr-1 shrink-0">
           <NavLink
             to="/customizer"
-            className="rounded-full bg-[#F5B800] px-4 py-2 text-xs font-bold text-[#141416] shadow-sm transition hover:scale-105 hover:bg-[#ffd038]"
+            className="whitespace-nowrap rounded-full bg-[#F5B800] px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-[#141416] shadow-sm transition hover:scale-105 hover:bg-[#ffd038]"
           >
             Get Quote
           </NavLink>
