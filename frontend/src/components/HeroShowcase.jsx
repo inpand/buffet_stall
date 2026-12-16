@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { MapPin, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BRAND_INFO, HERO_MODELS } from "../data/stallsData";
+import { useSiteData } from "../hooks/useSiteData";
 import Stall3DStage from "./Stall3DStage";
 
 const MARQUEE_ITEMS = [
@@ -15,12 +16,14 @@ const MARQUEE_ITEMS = [
 ];
 
 export default function HeroShowcase() {
+  const siteData = useSiteData();
+  const heroModels = siteData?.hero_slides?.length ? siteData.hero_slides : HERO_MODELS;
   const [selectedModel, setSelectedModel] = useState(HERO_MODELS[0]);
 
   return (
     <section
       id="home"
-      className="relative min-h-[94vh] flex flex-col justify-between bg-[#F4F5F7] pt-28 sm:pt-30 overflow-hidden"
+      className="relative min-h-[90vh] lg:min-h-[94vh] flex flex-col justify-between bg-[#F4F5F7] pt-24 sm:pt-28 lg:pt-30 overflow-hidden"
     >
       {/* Subtle Studio Radial Spotlight */}
       <div
@@ -81,17 +84,17 @@ export default function HeroShowcase() {
             </p>
 
             {/* Primary CTAs */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
               <Link
                 to="/stalls"
-                className="inline-flex items-center gap-2 rounded-full bg-[#C8102E] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#C8102E]/25 transition hover:bg-[#8B1A2B] hover:scale-[1.02]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C8102E] px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#C8102E]/25 transition hover:bg-[#8B1A2B] hover:scale-[1.02]"
               >
                 <span>Explore 24 Stalls</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/customizer"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#141416] ring-1 ring-black/10 transition hover:ring-[#8B1A2B]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-wider text-[#141416] ring-1 ring-black/10 transition hover:ring-[#8B1A2B]"
               >
                 <span>Build Custom Quote</span>
               </Link>
@@ -103,7 +106,7 @@ export default function HeroShowcase() {
                 Choose a Stall Type to Assemble in 3D
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {HERO_MODELS.map((model) => {
+                {heroModels.map((model) => {
                   const active = selectedModel.id === model.id;
                   return (
                     <button

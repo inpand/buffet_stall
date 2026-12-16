@@ -10,6 +10,11 @@ import CustomizerPage from "./pages/CustomizerPage";
 import CraftPage from "./pages/CraftPage";
 import ContactPage from "./pages/ContactPage";
 
+function AdminRedirect() {
+  window.location.replace("/admin");
+  return null;
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
   return (
@@ -20,6 +25,7 @@ function AnimatedRoutes() {
         <Route path="/customizer" element={<CustomizerPage />} />
         <Route path="/craft" element={<CraftPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/admin/*" element={<AdminRedirect />} />
       </Routes>
     </AnimatePresence>
   );

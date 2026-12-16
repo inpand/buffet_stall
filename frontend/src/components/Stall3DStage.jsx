@@ -229,16 +229,16 @@ export default function Stall3DStage({ modelId, modelTitle }) {
 
     const width = container.clientWidth || 640;
     const height = container.clientHeight || 420;
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(width < 520 ? 48 : 38, width / height, 0.1, 100);
     camera.position.set(5.0, 2.75, 6.0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.24;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
@@ -265,6 +265,7 @@ export default function Stall3DStage({ modelId, modelTitle }) {
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.02;
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 22;
     keyLight.shadow.camera.left = -5;
@@ -294,9 +295,30 @@ export default function Stall3DStage({ modelId, modelTitle }) {
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const ss304 = new THREE.MeshStandardMaterial({ color: 0xdce2e8, metalness: 0.9, roughness: 0.18 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xe5b84b, metalness: 0.92, roughness: 0.18 });
-    const blackMarble = new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.55, roughness: 0.14 });
+    const ss304 = new THREE.MeshPhysicalMaterial({
+      color: 0xe2e8f0,
+      metalness: 0.92,
+      roughness: 0.16,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.4,
+    });
+    const goldMat = new THREE.MeshPhysicalMaterial({
+      color: 0xebb944,
+      metalness: 0.95,
+      roughness: 0.14,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.1,
+      envMapIntensity: 1.55,
+    });
+    const blackMarble = new THREE.MeshPhysicalMaterial({
+      color: 0x141416,
+      metalness: 0.45,
+      roughness: 0.12,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 1.35,
+    });
     const ivoryMat = new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.42, metalness: 0.1 });
     const darkBrownMat = new THREE.MeshStandardMaterial({ color: 0x241612, metalness: 0.45, roughness: 0.28 });
     const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f5f7, roughness: 0.35, metalness: 0.15 });
@@ -705,32 +727,38 @@ export default function Stall3DStage({ modelId, modelTitle }) {
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (!w || !h) return;
+      camera.fov = w < 520 ? 48 : 38;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
     window.addEventListener("resize", handleResize);
 
     return () => {
       cancelAnimationFrame(frameId);
+      resizeObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       controls.dispose();
+      envTarget.dispose();
+      pmremGenerator.dispose();
       renderer.dispose();
       disposables.forEach((d) => d.dispose());
     };
   }, [modelId, rebuildCount]);
 
   return (
-    <div className="relative aspect-[16/10.5] w-full overflow-hidden rounded-[2rem] bg-white p-2.5 shadow-[0_24px_70px_rgba(20,20,22,0.14)] ring-1 ring-black/5">
-      <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] bg-[#121318]">
+    <div className="relative h-[380px] sm:h-auto sm:aspect-[16/10.5] w-full overflow-hidden rounded-3xl sm:rounded-[2rem] bg-white p-2 sm:p-2.5 shadow-[0_24px_70px_rgba(20,20,22,0.14)] ring-1 ring-black/5">
+      <div className="relative h-full w-full overflow-hidden rounded-[1.25rem] sm:rounded-[1.5rem] bg-[#121318]">
         <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
 
-        <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex items-start justify-between gap-2">
-          <div className="rounded-2xl bg-black/65 px-3.5 py-2 text-white backdrop-blur-md ring-1 ring-white/15">
-            <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[#F5B800]">
-              Interactive 3D Assembly • Drag to Rotate
+        <div className="pointer-events-none absolute top-2.5 sm:top-3.5 left-2.5 sm:left-3.5 right-2.5 sm:right-3.5 flex items-start justify-between gap-2">
+          <div className="rounded-xl sm:rounded-2xl bg-black/65 px-3 py-1.5 sm:px-3.5 sm:py-2 text-white backdrop-blur-md ring-1 ring-white/15 max-w-[70%]">
+            <span className="block text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.18em] text-[#F5B800] truncate">
+              Interactive 3D • Drag to Rotate
             </span>
-            <p className="font-editorial text-lg font-bold leading-tight">
+            <p className="font-editorial text-sm sm:text-lg font-bold leading-tight truncate">
               {modelTitle}
             </p>
           </div>

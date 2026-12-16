@@ -1,0 +1,98 @@
+-- Vijay Buffet Stall Manufacturing — XAMPP MySQL Schema
+CREATE DATABASE IF NOT EXISTS `buffstall_db`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE `buffstall_db`;
+
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `username` VARCHAR(80) NOT NULL UNIQUE,
+  `password_hash` VARCHAR(255) NOT NULL,
+  `full_name` VARCHAR(120) NOT NULL DEFAULT 'Vijay Factory Admin',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `stalls` (
+  `id` VARCHAR(64) PRIMARY KEY,
+  `title` VARCHAR(200) NOT NULL,
+  `category` VARCHAR(60) NOT NULL,
+  `tag` VARCHAR(100) NOT NULL DEFAULT '2026–27 Model',
+  `image` VARCHAR(500) NOT NULL,
+  `specs` TEXT NOT NULL,
+  `grade` VARCHAR(180) NOT NULL,
+  `capacity` VARCHAR(180) NOT NULL,
+  `price` VARCHAR(60) NOT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `enquiries` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `customer_name` VARCHAR(160) NOT NULL,
+  `city` VARCHAR(120) NOT NULL DEFAULT '',
+  `phone` VARCHAR(40) NOT NULL DEFAULT '',
+  `stall_type` VARCHAR(180) NOT NULL,
+  `notes` TEXT NOT NULL,
+  `status` ENUM('New','Contacted','Quoted','Closed') NOT NULL DEFAULT 'New',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `customizer_quotes` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `catering_name` VARCHAR(160) NOT NULL DEFAULT '',
+  `phone` VARCHAR(40) NOT NULL DEFAULT '',
+  `finish_name` VARCHAR(160) NOT NULL,
+  `length_label` VARCHAR(100) NOT NULL,
+  `steel_grade` VARCHAR(120) NOT NULL,
+  `led_mode` VARCHAR(80) NOT NULL,
+  `led_brightness` INT NOT NULL DEFAULT 85,
+  `include_name_board` TINYINT(1) NOT NULL DEFAULT 1,
+  `include_induction` TINYINT(1) NOT NULL DEFAULT 0,
+  `estimated_total` INT NOT NULL,
+  `status` ENUM('New','Reviewed','Sent','Closed') NOT NULL DEFAULT 'New',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `settings` (
+  `key` VARCHAR(80) PRIMARY KEY,
+  `value` TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hero_slides` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(200) NOT NULL,
+  `subtitle` VARCHAR(255) NOT NULL,
+  `badge` VARCHAR(100) NOT NULL DEFAULT 'Featured',
+  `image` VARCHAR(500) NOT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `sort_order` INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `reviews` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(160) NOT NULL,
+  `city` VARCHAR(120) NOT NULL,
+  `model` VARCHAR(180) NOT NULL,
+  `quote` TEXT NOT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `faqs` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `question` VARCHAR(300) NOT NULL,
+  `answer` TEXT NOT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `sort_order` INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `customizer_finishes` (
+  `id` VARCHAR(64) PRIMARY KEY,
+  `name` VARCHAR(160) NOT NULL,
+  `tagline` VARCHAR(200) NOT NULL DEFAULT '',
+  `base_price` INT NOT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

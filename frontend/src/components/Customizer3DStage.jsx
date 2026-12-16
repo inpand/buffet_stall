@@ -239,16 +239,16 @@ export default function Customizer3DStage({
 
     const width = container.clientWidth || 640;
     const height = container.clientHeight || 420;
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(width < 520 ? 48 : 38, width / height, 0.1, 100);
     camera.position.set(4.9, 2.75, 5.9);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.28;
+    renderer.toneMappingExposure = 1.32;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
@@ -429,14 +429,18 @@ export default function Customizer3DStage({
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (!w || !h) return;
+      camera.fov = w < 520 ? 48 : 38;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
     window.addEventListener("resize", handleResize);
 
     return () => {
       cancelAnimationFrame(frameId);
+      resizeObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       controls.dispose();
       renderer.dispose();
@@ -706,12 +710,12 @@ export default function Customizer3DStage({
   const lenInfo = LENGTH_CONFIG[lengthId] ?? LENGTH_CONFIG["12ft"];
 
   return (
-    <div className="relative aspect-[16/11] w-full overflow-hidden rounded-3xl bg-[#0B0C11] shadow-2xl ring-1 ring-black/15">
+    <div className="relative h-[390px] sm:h-auto sm:aspect-[16/11] w-full overflow-hidden rounded-3xl bg-[#0B0C11] shadow-2xl ring-1 ring-black/15">
       <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
 
       {/* Top Futuristic Telemetry HUD */}
-      <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2">
-        <span className="rounded-full bg-[#8B1A2B]/90 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md ring-1 ring-white/15">
+      <div className="pointer-events-none absolute top-2.5 sm:top-3.5 left-2.5 sm:left-3.5 right-2.5 sm:right-3.5 flex flex-wrap items-center justify-between gap-2">
+        <span className="rounded-full bg-[#8B1A2B]/90 px-3 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md ring-1 ring-white/15">
           {finishName} • {lenInfo.dims}
         </span>
 

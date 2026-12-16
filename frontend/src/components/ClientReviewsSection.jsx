@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
+import { useSiteData } from "../hooks/useSiteData";
 
 const CLIENT_REVIEWS = [
   {
@@ -26,6 +27,9 @@ const CLIENT_REVIEWS = [
 ];
 
 export default function ClientReviewsSection() {
+  const siteData = useSiteData();
+  const reviews = siteData?.reviews?.length ? siteData.reviews : CLIENT_REVIEWS;
+
   return (
     <section
       id="client-reviews"
@@ -66,7 +70,7 @@ export default function ClientReviewsSection() {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {CLIENT_REVIEWS.map((rev, idx) => (
+          {reviews.map((rev, idx) => (
             <motion.div
               key={rev.name}
               initial={{ opacity: 0, y: 26 }}

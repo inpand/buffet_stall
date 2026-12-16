@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
@@ -13,11 +13,25 @@ import { BRAND_INFO, STALL_CATALOG, STALL_CATEGORIES } from "../data/stallsData"
 import StallCatalogBook from "../components/StallCatalogBook";
 
 export default function StallsPage() {
+  const [catalogStalls, setCatalogStalls] = useState(STALL_CATALOG);
   const [activeCat, setActiveCat] = useState("all");
   const [query, setQuery] = useState("");
   const [tornOutStall, setTornOutStall] = useState(null);
 
-  const filtered = STALL_CATALOG.filter((item) => {
+  useEffect(() => {
+    fetch("/api/stalls")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.ok && Array.isArray(data.stalls) && data.stalls.length > 0) {
+          setCatalogStalls(data.stalls);
+        }
+      })
+      .catch(() => {
+        // Fallback to static STALL_CATALOG when PHP backend is offline
+      });
+  }, []);
+
+  const filtered = catalogStalls.filter((item) => {
     const matchCat = activeCat === "all" || item.category === activeCat;
     const q = query.trim().toLowerCase();
     const matchQuery =

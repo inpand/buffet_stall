@@ -2,11 +2,14 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ShieldCheck, Cpu, Flame, Layers } from "lucide-react";
 import { CRAFT_PROCESS, ENGINEERING_SPECS, FAQS } from "../data/stallsData";
+import { useSiteData } from "../hooks/useSiteData";
 
 const ICONS = [Cpu, Layers, Flame, ShieldCheck];
 
 export default function CraftPage() {
   const [openFaq, setOpenFaq] = useState(0);
+  const siteData = useSiteData();
+  const faqs = siteData?.faqs?.length ? siteData.faqs : FAQS;
 
   return (
     <motion.div
@@ -157,7 +160,7 @@ export default function CraftPage() {
           </div>
 
           <div className="space-y-3">
-            {FAQS.map((faq, idx) => {
+            {faqs.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <motion.div
