@@ -11,6 +11,14 @@ export default function ContactPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    fetch("/api/enquiries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, city, stallType, notes }),
+    }).catch(() => {
+      // Non-blocking: WhatsApp flow continues even if backend is offline
+    });
+
     const msg = `Hello Vijay Buffet Stall Manufacturing!\nName/Catering: ${
       name || "Customer"
     }\nCity: ${city || "Coimbatore"}\nRequirement: ${stallType}\nNotes: ${

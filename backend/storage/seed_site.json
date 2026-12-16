@@ -1,0 +1,96 @@
+{
+  "hero_models": [
+    {
+      "id": "royal-hall-jali",
+      "title": "Royal Gold Jali Buffet Counter",
+      "subtitle": "Full-Length Wedding Hall Setup • 304 SS & Laser Cut",
+      "image": "/images/stalls/premium_hall.jpg",
+      "badge": "Flagship 2026–27"
+    },
+    {
+      "id": "mughal-arch",
+      "title": "Mughal Archway Illuminated Stall",
+      "subtitle": "Ornate Gold & Ivory Backlit Pillars • Custom Branding",
+      "image": "/images/stalls/premium_mughal.jpg",
+      "badge": "Signature Arch"
+    },
+    {
+      "id": "noir-gold-geometric",
+      "title": "Noir & Gold Geometric Counter",
+      "subtitle": "Multi-Tier LED Display • CNC Fiber Laser Cut",
+      "image": "/images/stalls/model_3990.jpg",
+      "badge": "Modern Luxury"
+    },
+    {
+      "id": "emerald-cart-theme",
+      "title": "Emerald Cart-Wheel Counter",
+      "subtitle": "Fluted Emerald & Gold U-Arc • Spoked Wheels",
+      "image": "/images/stalls/premium_cart.jpg",
+      "badge": "Theme Cart"
+    }
+  ],
+  "customizer_finishes": [
+    {
+      "id": "royal-gold",
+      "name": "Royal Gold Mirror",
+      "swatch": "linear-gradient(135deg, #F5B800 0%, #D4AF37 50%, #8A6608 100%)",
+      "basePrice": 125000,
+      "image": "/images/stalls/premium_hall.jpg",
+      "desc": "Mirror-gold acrylic & CNC brass-tone jali with 3000K warm LED glow."
+    },
+    {
+      "id": "noir-gold",
+      "name": "Noir & Warm LED",
+      "swatch": "linear-gradient(135deg, #2A2A2E 0%, #111111 60%, #D4AF37 100%)",
+      "basePrice": 115000,
+      "image": "/images/stalls/model_3990.jpg",
+      "desc": "Matte black powder-coated steel paired with warm-gold geometric rings."
+    },
+    {
+      "id": "emerald-cart",
+      "name": "Emerald Gold",
+      "swatch": "linear-gradient(135deg, #0D6E4F 0%, #064E3B 65%, #F5B800 100%)",
+      "basePrice": 105000,
+      "image": "/images/stalls/model_3991.jpg",
+      "desc": "Deep emerald finish with flowing wave laser-cut fascia and floral accents."
+    },
+    {
+      "id": "mughal-ivory",
+      "name": "Mughal Ivory",
+      "swatch": "linear-gradient(135deg, #FFF8EB 0%, #E8D5B5 65%, #B8860B 100%)",
+      "basePrice": 138000,
+      "image": "/images/stalls/premium_mughal.jpg",
+      "desc": "Heritage ivory-cream pillars with ornate Mughal arch carvings."
+    },
+    {
+      "id": "brushed-ss",
+      "name": "Brushed 304 SS",
+      "swatch": "linear-gradient(135deg, #E2E8F0 0%, #94A3B8 55%, #475569 100%)",
+      "basePrice": 88000,
+      "image": "/images/stalls/workshop_canopy.png",
+      "desc": "Heavy-duty food-grade 304 stainless steel built for live catering."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "What stainless steel grade do you use for buffet counters?",
+      "a": "We recommend and fabricate with Certified SS 304 (16–18 Gauge) for all food-contact tabletops and heavy commercial counters. We also offer SS 202 options for budget-sensitive decorative fascia."
+    },
+    {
+      "q": "Can we customize the stall with our Catering Company name and logo?",
+      "a": "Yes! Every stall and LED Name Board is custom laser-cut and backlit with your catering brand name, phone number, and logo colors at our Coimbatore workshop."
+    },
+    {
+      "q": "How many chafing dishes fit on a standard stall?",
+      "a": "A 5 ft to 6 ft modular unit comfortably holds 2 to 3 full-size rectangular chafing dishes or 4 to 5 round soup chafers. Combined 12 ft–16 ft setups hold 6 to 8+ dishes with optional induction/bhatti cutouts."
+    },
+    {
+      "q": "Are the stalls easy to transport between wedding venues?",
+      "a": "Yes. Our stalls are built as modular interlocking units with detachable decorative fascia and 4\"–5\" 360° lockable heavy-duty castor wheels for quick loading into tempo/truck transport."
+    },
+    {
+      "q": "Do you deliver outside Coimbatore?",
+      "a": "Yes! From our Neelikonampalayam, Coimbatore factory, we regularly dispatch custom buffet stalls and LED name boards across Tamil Nadu (Chennai, Madurai, Trichy, Salem, Erode) and South India."
+    }
+  ]
+}

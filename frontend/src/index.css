@@ -10,11 +10,14 @@
     --ink: #141416;
   }
 
-  html {
+  html,
+  body {
     scroll-behavior: smooth;
     font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
     background-color: #F4F5F7;
     color: #141416;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 }
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Check, MessageCircle, Sun, Copy } from "lucide-react";
 import { BRAND_INFO, CUSTOMIZER_FINISHES } from "../data/stallsData";
+import { useSiteData } from "../hooks/useSiteData";
 import Customizer3DStage from "../components/Customizer3DStage";
 
 const LENGTH_OPTIONS = [
@@ -25,7 +26,15 @@ const LED_MODES = [
 ];
 
 export default function CustomizerPage() {
+  const siteData = useSiteData();
+  const finishes = siteData?.customizer_finishes?.length
+    ? CUSTOMIZER_FINISHES.map((localFin) => {
+        const liveFin = siteData.customizer_finishes.find((f) => f.id === localFin.id);
+        return liveFin ? { ...localFin, ...liveFin, basePrice: Number(liveFin.basePrice) } : localFin;
+      })
+    : CUSTOMIZER_FINISHES;
   const [selectedFinish, setSelectedFinish] = useState(CUSTOMIZER_FINISHES[0]);
+  const activeFinish = finishes.find((f) => f.id === selectedFinish.id) || selectedFinish;
   const [selectedLength, setSelectedLength] = useState(LENGTH_OPTIONS[2]);
   const [selectedGrade, setSelectedGrade] = useState(STEEL_GRADES[0]);
   const [selectedLed, setSelectedLed] = useState(LED_MODES[0]);
@@ -37,7 +46,7 @@ export default function CustomizerPage() {
 
   const totalEstimate = Math.max(
     65000,
-    selectedFinish.basePrice +
+    activeFinish.basePrice +
       selectedLength.add +
       selectedGrade.add +
       selectedLed.add +
@@ -55,6 +64,26 @@ export default function CustomizerPage() {
     } catch {
       // ignore clipboard errors
     }
+  };
+
+  const handleLogQuote = () => {
+    fetch("/api/customizer-quotes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        catering_name: cateringName,
+        finish_name: selectedFinish.name,
+        length_label: selectedLength.label,
+        steel_grade: selectedGrade.label,
+        led_mode: selectedLed.label,
+        led_brightness: ledBrightness,
+        include_name_board: includeNameBoard,
+        include_induction: includeInduction,
+        estimated_total: totalEstimate,
+      }),
+    }).catch(() => {
+      // Non-blocking if PHP backend is offline
+    });
   };
 
   return (
@@ -132,7 +161,7 @@ export default function CustomizerPage() {
                 Finish &amp; Jali Architecture
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-                {CUSTOMIZER_FINISHES.map((finish) => {
+                {finishes.map((finish) => {
                   const active = selectedFinish.id === finish.id;
                   return (
                     <button
@@ -364,6 +393,7 @@ export default function CustomizerPage() {
                 href={`${BRAND_INFO.whatsappUrl}?text=${encodeURIComponent(specText)}`}
                 target="_blank"
                 rel="noreferrer"
+                onClick={handleLogQuote}
                 className="flex-1 flex items-center justify-center gap-2 rounded-full bg-[#C8102E] px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#C8102E]/25 transition hover:bg-[#8B1A2B]"
               >
                 <MessageCircle className="h-4 w-4" />
