@@ -16,7 +16,7 @@
     font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
     background-color: #F4F5F7;
     color: #141416;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 }

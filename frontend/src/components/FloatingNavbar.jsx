@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { label: "Home", to: "/" },
   { label: "Stall Catalog", to: "/stalls" },
   { label: "Customizer", to: "/customizer" },
+  { label: "Delivery", to: "/delivery" },
   { label: "Our Craft", to: "/craft" },
   { label: "Contact", to: "/contact" },
 ];
