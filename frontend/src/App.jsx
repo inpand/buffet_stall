@@ -9,6 +9,7 @@ import StallsPage from "./pages/StallsPage";
 import CustomizerPage from "./pages/CustomizerPage";
 import CraftPage from "./pages/CraftPage";
 import ContactPage from "./pages/ContactPage";
+import DeliveryPage from "./pages/DeliveryPage";
 
 function AdminRedirect() {
   window.location.replace("/admin");
@@ -24,6 +25,7 @@ function AnimatedRoutes() {
         <Route path="/stalls" element={<StallsPage />} />
         <Route path="/customizer" element={<CustomizerPage />} />
         <Route path="/craft" element={<CraftPage />} />
+        <Route path="/delivery" element={<DeliveryPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/admin/*" element={<AdminRedirect />} />
       </Routes>

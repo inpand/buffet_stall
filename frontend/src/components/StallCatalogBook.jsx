@@ -39,9 +39,9 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
       width: 430,
       height: 580,
       size: "stretch",
-      minWidth: 280,
+      minWidth: 250,
       maxWidth: 440,
-      minHeight: 390,
+      minHeight: 370,
       maxHeight: 600,
       maxShadowOpacity: 0.48,
       showCover: true,
@@ -276,7 +276,7 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
         {stalls.flatMap((stall, idx) => [
           /* Left Page: Stall Photography + Quick Specs Trigger */
           <div key={`${stall.id}-left`} className="vijay-page vijay-paper-left text-[#141416]">
-            <div className="flex h-full flex-col justify-between p-6 sm:p-8">
+            <div className="flex h-full flex-col justify-between p-4 sm:p-8">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="rounded-full bg-[#8B1A2B] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
@@ -287,11 +287,11 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
                   </span>
                 </div>
 
-                <div className="mt-3 overflow-hidden rounded-xl border-2 border-[#D4AF37]/60 bg-[#141416] shadow-md">
+                <div className="mt-2.5 sm:mt-3 overflow-hidden rounded-xl border-2 border-[#D4AF37]/60 bg-[#141416] shadow-md">
                   <img
                     src={stall.image}
                     alt={stall.title}
-                    className="h-56 sm:h-64 w-full object-cover"
+                    className="h-40 sm:h-64 w-full object-cover"
                   />
                 </div>
 
@@ -327,17 +327,17 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
 
           /* Right Page: Engineering Details & Materials */
           <div key={`${stall.id}-right`} className="vijay-page vijay-paper-right text-[#141416]">
-            <div className="flex h-full flex-col justify-between p-6 sm:p-8">
+            <div className="flex h-full flex-col justify-between p-4 sm:p-8">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#8B1A2B]">
                   Engineering Dossier
                 </p>
-                <h3 className="font-editorial mt-1 text-2xl sm:text-3xl font-bold leading-tight text-[#141416]">
+                <h3 className="font-editorial mt-1 text-xl sm:text-3xl font-bold leading-tight text-[#141416]">
                   {stall.title}
                 </h3>
-                <div className="mt-2 h-0.5 w-16 bg-gradient-to-r from-[#8B1A2B] to-[#D4AF37]" />
+                <div className="mt-1.5 sm:mt-2 h-0.5 w-16 bg-gradient-to-r from-[#8B1A2B] to-[#D4AF37]" />
 
-                <div className="mt-4 space-y-2.5 rounded-xl border border-[#8B1A2B]/15 bg-white/70 p-3.5 text-xs text-[#141416]/85">
+                <div className="mt-3 sm:mt-4 space-y-1.5 sm:space-y-2.5 rounded-xl border border-[#8B1A2B]/15 bg-white/70 p-3 sm:p-3.5 text-[11px] sm:text-xs text-[#141416]/85">
                   <div>
                     <span className="font-bold text-[#8B1A2B]">Steel &amp; Grade: </span>
                     {stall.grade}

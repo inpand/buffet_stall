@@ -239,8 +239,9 @@ export default function Customizer3DStage({
 
     const width = container.clientWidth || 640;
     const height = container.clientHeight || 420;
-    const camera = new THREE.PerspectiveCamera(width < 520 ? 48 : 38, width / height, 0.1, 100);
-    camera.position.set(4.9, 2.75, 5.9);
+    const isNarrow = width < 520;
+    const camera = new THREE.PerspectiveCamera(isNarrow ? 52 : 38, width / height, 0.1, 100);
+    camera.position.set(isNarrow ? 6.1 : 4.9, isNarrow ? 3.2 : 2.75, isNarrow ? 7.5 : 5.9);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(width, height);
@@ -429,7 +430,7 @@ export default function Customizer3DStage({
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (!w || !h) return;
-      camera.fov = w < 520 ? 48 : 38;
+      camera.fov = w < 520 ? 52 : 38;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
