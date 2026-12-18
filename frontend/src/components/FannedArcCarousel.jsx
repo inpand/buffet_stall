@@ -8,10 +8,19 @@ export default function FannedArcCarousel() {
   const [hasPopped, setHasPopped] = useState(false);
   const [isSpread, setIsSpread] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
+  );
 
   const stageRef = useRef(null);
   const inView = useInView(stageRef, { once: true, amount: 0.3 });
   const total = ARC_SHOWCASE_CARDS.length;
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   // Stage 1: Center card pops in -> Stage 2: Side cards suddenly spread out ("saratu-nu")
   useEffect(() => {
@@ -74,12 +83,12 @@ export default function FannedArcCarousel() {
             if (offset < -total / 2) offset += total;
 
             const abs = Math.abs(offset);
-            const isVisible = abs <= 3;
+            const isVisible = abs <= (isMobile ? 2 : 3);
             const isCenter = offset === 0;
 
             // Before spread: all cards sit tucked behind center card; only center pops in
-            const targetX = isSpread ? offset * 135 : 0;
-            const targetY = isSpread ? abs * abs * 14 : 0;
+            const targetX = isSpread ? offset * (isMobile ? 76 : 135) : 0;
+            const targetY = isSpread ? abs * abs * (isMobile ? 10 : 14) : 0;
             const targetRotate = isSpread ? offset * 7.5 : 0;
             const targetScale = !hasPopped
               ? 0.72

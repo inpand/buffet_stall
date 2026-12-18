@@ -778,8 +778,9 @@ export default function Stall3DStage({ modelId, modelTitle, labelClassName = "le
 
     const width = container.clientWidth || 640;
     const height = container.clientHeight || 420;
-    const camera = new THREE.PerspectiveCamera(width < 520 ? 48 : 38, width / height, 0.1, 100);
-    camera.position.set(5.0, 2.75, 6.0);
+    const isNarrow = width < 520;
+    const camera = new THREE.PerspectiveCamera(isNarrow ? 52 : 38, width / height, 0.1, 100);
+    camera.position.set(isNarrow ? 6.2 : 5.0, isNarrow ? 3.2 : 2.75, isNarrow ? 7.6 : 6.0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setClearColor(0x000000, 0);
@@ -3079,7 +3080,7 @@ export default function Stall3DStage({ modelId, modelTitle, labelClassName = "le
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (!w || !h) return;
-      camera.fov = w < 520 ? 48 : 38;
+      camera.fov = w < 520 ? 52 : 38;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
