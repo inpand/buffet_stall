@@ -1,11 +1,11 @@
 {
   "hero_models": [
     {
-      "id": "royal-hall-jali",
-      "title": "Royal Gold Jali Buffet Counter",
-      "subtitle": "Full-Length Wedding Hall Setup • 304 SS & Laser Cut",
-      "image": "/images/stalls/premium_hall.jpg",
-      "badge": "Flagship 2026–27"
+      "id": "banquet-line",
+      "title": "Royal Banquet Jali Buffet Line",
+      "subtitle": "6-Panel Fan Jali Counter • Brass Chafers • Light Towers",
+      "image": "/images/stalls/banquet_line.png",
+      "badge": "Wedding Hall"
     },
     {
       "id": "mughal-arch",
@@ -22,11 +22,25 @@
       "badge": "Modern Luxury"
     },
     {
-      "id": "emerald-cart-theme",
-      "title": "Emerald Cart-Wheel Counter",
-      "subtitle": "Fluted Emerald & Gold U-Arc • Spoked Wheels",
-      "image": "/images/stalls/premium_cart.jpg",
-      "badge": "Theme Cart"
+      "id": "round-kiosk",
+      "title": "Round Glass & Gold Jali Kiosk",
+      "subtitle": "360° Backlit Jali Drum • Brass Pillars • Marble Top",
+      "image": "/images/stalls/round_kiosk.jpg",
+      "badge": "New Kiosk"
+    },
+    {
+      "id": "portal-counter",
+      "title": "White & Gold Portal Arch Counter",
+      "subtitle": "Star-Lattice Light Panels • Daisy LED Header • Logo Medallion",
+      "image": "/images/stalls/portal_counter.png",
+      "badge": "Portal Arch"
+    },
+    {
+      "id": "rosegold-line",
+      "title": "Rose Gold Mirror Buffet Line",
+      "subtitle": "Heart-Cut Mirror Pillars • Lit Wave Panels • Heat-Lamp Chafers",
+      "image": "/images/stalls/rosegold_line.png",
+      "badge": "Rose Gold"
     }
   ],
   "customizer_finishes": [
