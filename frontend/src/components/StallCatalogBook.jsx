@@ -22,7 +22,14 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
 
   // Total pages: Front Cover (1) + 2 pages per stall + Back Cover (1)
   const totalPages = 2 + stalls.length * 2;
-  const isOpen = currentPage > 0 && currentPage < totalPages - 1;
+  const isFrontCover = currentPage === 0;
+  const isBackCover = currentPage >= totalPages - 1;
+  const isOpen = !isFrontCover && !isBackCover;
+  const coverStateClass = isFrontCover
+    ? "is-front-cover"
+    : isBackCover
+    ? "is-back-cover"
+    : "is-open";
 
   // Build a stable key from stall IDs so PageFlip re-initializes cleanly when filter/search changes
   const stallsKey = stalls.map((s) => s.id).join(",");
@@ -153,14 +160,14 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
             {activeCategoryLabel || "All Models"} · {stalls.length} Designs
           </span>
 
-          {isOpen && (
+          {(isOpen || isBackCover) && (
             <button
               type="button"
               onClick={handleLockBook}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#8B1A2B]/30 bg-white px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8B1A2B] transition hover:bg-[#8B1A2B] hover:text-white cursor-pointer"
             >
               <Lock className="h-3.5 w-3.5" />
-              <span>Lock Book</span>
+              <span>{isBackCover ? "Close to Cover" : "Lock Book"}</span>
             </button>
           )}
         </div>
@@ -179,13 +186,13 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
           </button>
 
           {/* Book Frame + Sliding Bookmark Ribbon */}
-          <div className={`vijay-book-frame w-full max-w-[880px] ${isOpen ? "" : "is-closed"}`}>
+          <div className={`vijay-book-frame w-full max-w-[880px] ${coverStateClass}`}>
             <button
               type="button"
               onClick={() => navigate("/customizer")}
               aria-label="Open 3D Customizer"
               title="Customize in 3D"
-              className={`vijay-bookmark-tab ${isOpen ? "is-open" : ""}`}
+              className={`vijay-bookmark-tab ${coverStateClass}`}
             >
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
               <span className="text-[9px] font-extrabold uppercase tracking-[0.18em] [writing-mode:vertical-rl]">

@@ -41,13 +41,27 @@
   align-items: center;
   justify-content: center;
   filter: drop-shadow(0 26px 36px rgba(60, 20, 25, 0.4));
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Sliding Gold/Crimson Bookmark Ribbon */
+/* Center the single Front Cover or Back Cover on desktop 2-page spread */
+@media (min-width: 768px) {
+  .vijay-book-frame.is-front-cover {
+    transform: translateX(-25%);
+  }
+  .vijay-book-frame.is-back-cover {
+    transform: translateX(25%);
+  }
+  .vijay-book-frame.is-open {
+    transform: translateX(0);
+  }
+}
+
+/* Sliding Gold/Crimson Bookmark Ribbon — always anchored to the book's top edge */
 .vijay-bookmark-tab {
   position: absolute;
   top: -14px;
-  left: 852px;
+  right: 26px;
   z-index: 40;
   width: 40px;
   padding: 14px 6px 22px;
@@ -58,7 +72,7 @@
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%);
   filter: drop-shadow(3px 5px 8px rgba(0, 0, 0, 0.5));
   transition:
-    left 0.8s cubic-bezier(0.45, 0, 0.25, 1),
+    right 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.25s ease,
     filter 0.25s ease;
   display: flex;
@@ -67,8 +81,8 @@
   gap: 4px;
 }
 
-.vijay-bookmark-tab.is-open {
-  left: 815px;
+.vijay-bookmark-tab.is-back-cover {
+  right: calc(50% + 26px);
 }
 
 .vijay-bookmark-tab:hover {
