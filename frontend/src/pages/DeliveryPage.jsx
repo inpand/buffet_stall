@@ -1,7 +1,7 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useScroll, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Truck, ShieldCheck, Clock, MapPin, MessageCircle, ArrowUpRight } from "lucide-react";
+import { Clock, MessageCircle, ArrowUpRight } from "lucide-react";
 import DeliveryScrollStage from "../components/DeliveryScrollStage";
 import { BRAND_INFO } from "../data/stallsData";
 
@@ -31,6 +31,15 @@ const COVERAGE_ZONES = [
 export default function DeliveryPage() {
   const scrollContainerRef = useRef(null);
   const reduced = useReducedMotion();
+  const [city, setCity] = useState("");
+  const [date, setDate] = useState("");
+  const [today] = useState(() => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" }));
+  const cities = COVERAGE_ZONES.flatMap(zone => zone.cities.split(" \u2022 "));
+  const enquiry = [
+    "Hello Vijay, I need road delivery for a buffet stall to " + city.trim() + ".",
+    date && "Preferred arrival date: " + date,
+    "Could you confirm availability, transport charges and unloading arrangements?",
+  ].filter(Boolean).join("\n");
 
   const { scrollYProgress } = useScroll({
     target: scrollContainerRef,
@@ -52,91 +61,48 @@ export default function DeliveryPage() {
           <DeliveryScrollStage progress={scrollYProgress} />}
       </div>
 
-      {/* South India Coverage & Packaging Guarantees */}
-      <section id="coverage" className="bg-white py-14 sm:py-20 px-4 sm:px-8">
-        <div className="mx-auto max-w-7xl space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#C8102E]">
-                Tamil Nadu &amp; South India Logistics
-              </p>
-              <h2 className="font-editorial mt-1.5 text-3xl sm:text-5xl font-bold tracking-tight text-[#141416]">
-                Factory-to-Mandapam{" "}
-                <span className="italic text-[#8B1A2B]">Delivery.</span>
-              </h2>
-            </div>
-            <p className="max-w-md text-xs sm:text-sm text-[#52525B]">
-              Every buffet stall leaves our Coimbatore workshop with multi-layer foam wrapping, corner guards, and wooden crate bracing.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {COVERAGE_ZONES.map((zone) => (
-              <div
-                key={zone.region}
-                className="rounded-3xl bg-[#F4F5F7] p-6 ring-1 ring-black/5 flex flex-col justify-between space-y-4"
-              >
-                <div className="space-y-2">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#8B1A2B] text-[#F5B800]">
-                    <MapPin className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-editorial text-2xl font-bold text-[#141416]">
-                    {zone.region}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[#52525B]">
-                    {zone.cities}
-                  </p>
+      <section id="coverage" className="scroll-mt-16 bg-[#fffdf8] px-[6%] py-16 lg:py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+          <div>
+            <p className="delivery-label">Road delivery &nbsp; / &nbsp; South India</p>
+            <h2 className="font-editorial mt-4 text-4xl tracking-tight sm:text-6xl">Where we <em className="text-[#891931]">deliver.</em></h2>
+            <p className="my-6 max-w-lg text-sm leading-relaxed text-stone-600">Select a city to start your enquiry. Timing varies by route, order size and venue access.</p>
+            {COVERAGE_ZONES.map(zone => (
+              <div key={zone.region} className="border-t border-stone-200 py-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-editorial text-2xl">{zone.region}</h3>
+                  <span className="flex items-center gap-1 text-xs text-[#891931]"><Clock size={13}/>{zone.eta}</span>
                 </div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#8B1A2B]">
-                  <Clock className="h-3.5 w-3.5" />
-                  <span>{zone.eta}</span>
+                <div className="mt-2 flex flex-wrap gap-x-4">
+                  {zone.cities.split(" \u2022 ").map(name => (
+                    <a key={name} href="#delivery-quote" onClick={() => setCity(name)}
+                      className="py-2 text-sm text-stone-600 underline-offset-4 hover:text-[#891931] hover:underline aria-current:font-bold aria-current:text-[#891931]"
+                      aria-current={name === city ? "true" : undefined}>{name}</a>
+                  ))}
                 </div>
               </div>
             ))}
           </div>
-
-          {/* Packaging & Transit Guarantees Banner */}
-          <div
-            className="rounded-3xl p-6 sm:p-10 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-xl"
-            style={{
-              background: "linear-gradient(135deg, #6B0F2B 0%, #8B1A2B 55%, #C8102E 100%)",
-            }}
-          >
-            <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F5B800]">
-                <ShieldCheck className="h-4 w-4" />
-                <span>Damage-Free Transit Guarantee</span>
-              </div>
-              <h3 className="font-editorial text-2xl sm:text-4xl font-bold">
-                Schedule Your Stall Dispatch Across South India
-              </h3>
-              <p className="text-xs sm:text-sm text-white/85">
-                Share your catering venue or city — we arrange dedicated transport, unloading guidance, and plug-and-play LED handover.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-              <a
-                href={`${BRAND_INFO.whatsappUrl}?text=${encodeURIComponent(
-                  "Hello Vijay Buffet Stall Manufacturing! I want to check delivery availability and transport charges for my city."
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F5B800] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#141416] shadow transition hover:scale-105"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>Check Delivery Quote</span>
-              </a>
-              <Link
-                to="/stalls"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white/20"
-              >
-                <Truck className="h-4 w-4" />
-                <span>View Stall Book</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
+          <form id="delivery-quote" action={BRAND_INFO.whatsappUrl} method="get" target="_blank" rel="noopener noreferrer"
+            className="scroll-mt-24 rounded-3xl bg-[#681329] p-7 text-[#fffaf0] sm:p-10 lg:sticky lg:top-28">
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#efcb89]">From our Coimbatore workshop</p>
+            <h2 className="font-editorial mt-5 text-4xl leading-tight">Check transport charges</h2>
+            <label className="mt-7 block text-sm">Delivery city or town
+              <input required pattern=".*\S.*" list="delivery-cities" autoComplete="address-level2" value={city} onChange={e=>setCity(e.target.value)}
+                placeholder="Enter your destination" className="mt-2 block w-full rounded-xl bg-white p-3 text-base text-stone-900"/>
+            </label>
+            <datalist id="delivery-cities">{cities.map(name=><option key={name} value={name}/>)}</datalist>
+            <label className="mt-5 block text-sm">Preferred arrival date (optional)
+              <input type="date" min={today} value={date} onChange={e=>setDate(e.target.value)}
+                className="mt-2 block w-full min-w-0 rounded-xl bg-white p-3 text-base text-stone-900"/>
+            </label>
+            <input type="hidden" name="text" value={enquiry}/>
+            <button className="mt-7 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#f8d384] px-3 py-4 text-sm font-bold text-[#37131b] hover:bg-[#ffe6ae]">
+              <MessageCircle size={18}/>Get a quote on WhatsApp
+            </button>
+            <p className="mt-4 text-xs leading-relaxed text-white/80">Review your message in WhatsApp and add the stall model or venue address before sending.</p>
+            <Link to="/stalls" className="mt-6 inline-flex items-center gap-1 text-sm">Browse stall models <ArrowUpRight size={15}/></Link>
+          </form>
         </div>
       </section>
     </motion.div>

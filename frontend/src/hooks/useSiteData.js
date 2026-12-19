@@ -17,9 +17,13 @@ export function useSiteData() {
             cachedSiteData = data;
             return data;
           }
+          pendingPromise = null;
           return null;
         })
-        .catch(() => null);
+        .catch(() => {
+          pendingPromise = null;
+          return null;
+        });
     }
 
     pendingPromise.then((data) => {
