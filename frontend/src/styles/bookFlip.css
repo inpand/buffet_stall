@@ -3,7 +3,7 @@
 .vijay-book-section {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, #230910 0%, #141416 58%, #0b0b0d 100%);
+  background: transparent;
 }
 
 .vijay-book-glow {
@@ -11,8 +11,16 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 20% 25%, rgba(139, 26, 43, 0.28), transparent 48%),
-    radial-gradient(circle at 80% 70%, rgba(212, 175, 55, 0.14), transparent 50%);
+    radial-gradient(ellipse 60% 55% at 50% 45%, rgba(245, 184, 0, 0.16), transparent 70%);
+}
+
+.vijay-book-floor {
+  width: min(640px, 70%);
+  height: 26px;
+  margin: -14px auto 6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(60, 20, 25, 0.38), transparent 70%);
+  filter: blur(6px);
 }
 
 .vijay-book-stage {
@@ -32,14 +40,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 26px 36px rgba(60, 20, 25, 0.4));
 }
 
 /* Sliding Gold/Crimson Bookmark Ribbon */
 .vijay-bookmark-tab {
   position: absolute;
   top: -14px;
-  left: 360px;
+  left: 852px;
   z-index: 40;
   width: 40px;
   padding: 14px 6px 22px;
@@ -195,4 +203,32 @@
 .vijay-book-nav-btn:disabled {
   opacity: 0.28;
   cursor: not-allowed;
+}
+
+
+/* Floating gold sparkles behind the catalog page */
+.stalls-sparkles {
+  background-image:
+    radial-gradient(circle, rgba(212, 160, 0, 0.6) 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(255, 224, 125, 0.4) 1px, transparent 1.6px);
+  background-size: 160px 160px, 230px 230px;
+  background-position: 0 0, 70px 90px;
+  opacity: 0.2;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 25%, #000 75%, transparent 100%);
+  animation: stalls-twinkle 7s ease-in-out infinite alternate;
+}
+
+@keyframes stalls-twinkle {
+  from { opacity: 0.1; transform: translateY(0); }
+  to { opacity: 0.26; transform: translateY(-14px); }
+}
+
+/* Closed cover sits on the right half of the spread: slide it to the centre */
+.vijay-book-frame {
+  transition: transform 0.8s cubic-bezier(0.45, 0, 0.25, 1);
+}
+@media (min-width: 1025px) {
+  .vijay-book-frame.is-closed {
+    transform: translateX(-25%);
+  }
 }
