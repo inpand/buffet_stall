@@ -259,9 +259,9 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
             </div>
 
             <div className="flex flex-col items-center">
-              <div className="h-20 w-20 rounded-full bg-white p-1.5 shadow-xl ring-2 ring-[#F5B800] overflow-hidden mb-5">
+              <div className="h-20 w-24 rounded-xl bg-white p-1.5 shadow-xl ring-2 ring-[#F5B800] overflow-hidden mb-5">
                 <img
-                  src="/images/vijay-logo.jpg"
+                  src="/images/vijay-ads.png"
                   alt="Vijay Buffet Stall"
                   className="h-full w-full object-contain"
                 />

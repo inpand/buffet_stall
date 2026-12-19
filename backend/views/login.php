@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/images/vijay-ads.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Login · Vijay Buffet Stall Manufacturing</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,8 +21,8 @@
     <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#8B1A2B] via-[#F5B800] to-[#8B1A2B]"></div>
 
     <div class="text-center">
-      <div class="mx-auto h-16 w-16 rounded-full bg-white p-1.5 shadow-lg ring-2 ring-[#F5B800] overflow-hidden">
-        <img src="/images/vijay-logo.jpg" alt="Vijay Logo" class="h-full w-full object-contain" />
+      <div class="mx-auto h-28 w-32 rounded-2xl bg-white p-1.5 shadow-lg ring-2 ring-[#F5B800] overflow-hidden">
+        <img src="/images/vijay-ads.png" alt="Vijay Logo" class="h-full w-full object-contain" />
       </div>
       <p class="mt-4 text-[10px] font-bold uppercase tracking-[0.28em] text-[#C8102E]">
         Coimbatore Factory Studio

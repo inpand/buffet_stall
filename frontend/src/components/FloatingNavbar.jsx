@@ -36,18 +36,18 @@ export default function FloatingNavbar() {
         className={`pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 bg-[#8B1A2B]/95 text-white backdrop-blur-md w-full transition-all duration-300 ease-out ${
           scrolled
             ? "max-w-full rounded-none px-4 sm:px-8 py-2.5 shadow-[0_8px_30px_rgba(139,26,43,0.35)] border-b border-white/15"
-            : "max-w-5xl rounded-full px-2.5 py-2 shadow-[0_14px_40px_rgba(139,26,43,0.35)] ring-1 ring-white/15"
+            : "max-w-5xl rounded-2xl px-2.5 py-2 shadow-[0_14px_40px_rgba(139,26,43,0.35)] ring-1 ring-white/15"
         }`}
       >
         {/* Left Brand Badge */}
         <NavLink
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2.5 rounded-full bg-white/10 pr-3.5 pl-1 py-1 transition hover:bg-white/20 shrink-0"
+          className="flex items-center gap-2 rounded-xl bg-white/10 pr-2.5 pl-0 py-0 transition hover:bg-white/20 shrink-0"
         >
-          <span className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white p-1 shadow-md ring-2 ring-[#F5B800] overflow-hidden shrink-0">
+          <span className="flex h-11 w-[50px] sm:h-12 sm:w-14 items-center justify-center rounded-lg bg-white p-1 shadow-md ring-2 ring-[#F5B800] overflow-hidden shrink-0">
             <img
-              src="/images/vijay-logo.jpg"
+              src="/images/vijay-ads.png"
               alt="Vijay Buffet Stall Logo"
               className="h-full w-full object-contain"
             />

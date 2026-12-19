@@ -130,9 +130,9 @@ export default function BrandStoryFooter() {
           <div className="lg:col-span-4 space-y-3.5">
             <div className="flex items-center gap-3">
               <img
-                src="/images/vijay-logo.jpg"
+                src="/images/vijay-ads.png"
                 alt="Vijay Ad's & Buffet Stall Logo"
-                className="h-14 w-14 rounded-2xl bg-white object-contain p-1 shadow-md"
+                className="h-[74px] w-[84px] shrink-0 rounded-xl bg-white object-contain p-1 shadow-md"
               />
               <div>
                 <h3 className="font-editorial text-xl font-bold text-white leading-tight">
