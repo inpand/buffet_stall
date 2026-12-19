@@ -58,73 +58,103 @@ export default function StallsPage() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="min-h-screen bg-[#F4F5F7] pt-28 sm:pt-32 pb-16"
+      className="relative min-h-screen overflow-hidden bg-white pt-28 sm:pt-32 pb-16"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse 65% 40% at 50% 42%, rgba(245,184,0,0.14), transparent 70%), radial-gradient(ellipse 50% 40% at 8% 6%, rgba(139,26,43,0.07), transparent 70%), radial-gradient(ellipse 45% 40% at 95% 75%, rgba(245,184,0,0.09), transparent 70%), linear-gradient(180deg, #ffffff 0%, #fbf7f0 60%, #ffffff 100%)",
+      }}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-8 space-y-6">
-        {/* Header + Search */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#C8102E]">
+      <div className="stalls-sparkles pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8 space-y-8">
+        {/* Header */}
+        <div className="flex flex-col items-center text-center">
+          <div className="flex items-center gap-3">
+            <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#C8102E]" />
+            <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-[#C8102E]">
               Coimbatore Factory Lookbook
             </p>
-            <h1 className="font-editorial mt-1 text-3xl sm:text-5xl font-bold tracking-tight text-[#141416]">
-              Stall Catalog{" "}
-              <span className="italic text-[#8B1A2B]">Lookbook.</span>
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#3F3F46]">
-              Unlock the crimson brass-clasp catalogue, turn through parchment
-              pages, and tap any page to pull out full specifications.
-            </p>
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#C8102E]" />
           </div>
+          <h1 className="font-editorial mt-3 text-4xl sm:text-6xl font-bold tracking-tight text-[#141416]">
+            Stall Catalog{" "}
+            <span className="italic text-[#8B1A2B]">
+              Lookbook.
+            </span>
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm sm:text-base text-[#3F3F46] leading-relaxed">
+            Unlock the crimson brass-clasp catalogue, turn through parchment
+            pages, and tap any page to pull out full specifications.
+          </p>
 
-          <div className="flex items-center gap-2.5 w-full lg:w-auto">
-            <div className="relative flex-1 lg:w-72">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#71717A]" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                }}
-                placeholder="Search Mughal, 304 SS, Name board..."
-                className="w-full rounded-full bg-white py-2.5 pl-11 pr-4 text-xs font-medium text-[#141416] shadow-sm ring-1 ring-black/10 focus:outline-none focus:ring-2 focus:ring-[#8B1A2B]"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          {STALL_CATEGORIES.map((cat) => {
-            const isActive = activeCat === cat.id;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => {
-                  setActiveCat(cat.id);
-                }}
-                className={`relative rounded-full px-4 py-2 text-xs font-bold transition cursor-pointer ${
-                  isActive
-                    ? "text-white"
-                    : "bg-white text-[#141416] ring-1 ring-black/5 hover:bg-[#e7e8ec]"
-                }`}
+          {/* Quick facts */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            {[
+              [`${catalogStalls.length}`, "Designs"],
+              ["304", "Food-grade SS"],
+              ["10–14", "Days dispatch"],
+              ["Pan-South", "India delivery"],
+            ].map(([big, small]) => (
+              <div
+                key={small}
+                className="flex items-baseline gap-1.5 rounded-full border border-[#8B1A2B]/15 bg-white px-4 py-1.5 shadow-sm"
               >
-                {isActive && (
-                  <motion.span
-                    layoutId="catalogCatPill"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-[#C8102E] shadow-md shadow-[#C8102E]/25"
-                  />
-                )}
-                <span className="relative z-10">{cat.label}</span>
-              </button>
-            );
-          })}
+                <span className="font-editorial text-base font-bold text-[#8B1A2B]">
+                  {big}
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#52525B]">
+                  {small}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Search */}
+          <div className="relative mt-6 w-full max-w-md">
+            <Search className="pointer-events-none absolute left-5 top-1/2 z-10 -translate-y-1/2 h-4 w-4 text-[#8B1A2B]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+              }}
+              placeholder="Search Mughal, 304 SS, Name board..."
+              className="w-full rounded-full border border-black/10 bg-white py-3 pl-12 pr-5 text-sm font-medium text-[#141416] placeholder:text-[#71717A] shadow-[0_8px_26px_rgba(20,20,22,0.08)] focus:outline-none focus:border-[#8B1A2B] focus:ring-2 focus:ring-[#8B1A2B]/25"
+            />
+          </div>
+
+          {/* Category Filter Pills */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {STALL_CATEGORIES.map((cat) => {
+              const isActive = activeCat === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => {
+                    setActiveCat(cat.id);
+                  }}
+                  className={`relative rounded-full px-5 py-2 text-xs font-bold transition cursor-pointer ${
+                    isActive
+                      ? "text-white"
+                      : "border border-black/10 bg-white text-[#141416] shadow-sm hover:border-[#8B1A2B]/40 hover:bg-[#fbf3f4]"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="catalogCatPill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#8B1A2B] to-[#C8102E] shadow-[0_6px_20px_rgba(200,16,46,0.3)]"
+                    />
+                  )}
+                  <span className="relative z-10">{cat.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* PAGE-FLIP ROYAL BOOK STAGE */}
         {filtered.length === 0 ? (
-          <div className="rounded-3xl bg-white p-12 text-center ring-1 ring-black/5">
+          <div className="rounded-3xl border border-black/10 bg-white p-12 text-center shadow-sm">
             <p className="font-editorial text-2xl font-bold text-[#141416]">
               No stalls matched “{query}”
             </p>
@@ -150,7 +180,7 @@ export default function StallsPage() {
 
         {/* Bottom Custom Build CTA Strip */}
         <div
-          className="rounded-3xl p-6 sm:p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-lg"
+          className="relative overflow-hidden rounded-3xl border border-[#F5B800]/35 p-6 sm:p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-[0_18px_44px_rgba(139,26,43,0.28)]"
           style={{
             background:
               "linear-gradient(135deg, #6B0F2B 0%, #8B1A2B 55%, #C8102E 100%)",

@@ -143,13 +143,13 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
   }
 
   return (
-    <div className="vijay-book-section rounded-3xl py-10 sm:py-14 px-3 sm:px-6 text-[#FCF8EF] shadow-xl">
+    <div className="vijay-book-section py-6 sm:py-8 px-3 sm:px-6 text-[#141416]">
       <div className="vijay-book-glow" />
 
       <div className="relative z-10 mx-auto max-w-6xl">
         {/* Top Bar inside Book Stage */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#8B1A2B]/40 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F5B800]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#8B1A2B]/25 bg-[#8B1A2B]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8B1A2B]">
             {activeCategoryLabel || "All Models"} · {stalls.length} Designs
           </span>
 
@@ -157,7 +157,7 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
             <button
               type="button"
               onClick={handleLockBook}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/45 bg-black/40 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F5B800] transition hover:bg-[#8B1A2B] hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#8B1A2B]/30 bg-white px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8B1A2B] transition hover:bg-[#8B1A2B] hover:text-white cursor-pointer"
             >
               <Lock className="h-3.5 w-3.5" />
               <span>Lock Book</span>
@@ -179,7 +179,7 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
           </button>
 
           {/* Book Frame + Sliding Bookmark Ribbon */}
-          <div className="vijay-book-frame w-full max-w-[880px]">
+          <div className={`vijay-book-frame w-full max-w-[880px] ${isOpen ? "" : "is-closed"}`}>
             <button
               type="button"
               onClick={() => navigate("/customizer")}
@@ -208,6 +208,9 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
           </button>
         </div>
 
+        {/* Floor shadow under the book */}
+        <div className="vijay-book-floor" aria-hidden="true" />
+
         {/* Mobile Controls + Page Indicator */}
         <div className="mt-2 flex items-center justify-center gap-4">
           <button
@@ -220,7 +223,7 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
             <ChevronLeft className="h-5 w-5" />
           </button>
 
-          <div className="rounded-full border border-[#D4AF37]/30 bg-white/5 px-5 py-1.5 text-xs font-semibold tracking-wider text-[#F5B800] uppercase backdrop-blur-sm">
+          <div className="rounded-full border border-[#8B1A2B]/20 bg-white px-5 py-1.5 text-xs font-semibold tracking-wider text-[#8B1A2B] uppercase shadow-sm">
             {pageLabel}
           </div>
 
