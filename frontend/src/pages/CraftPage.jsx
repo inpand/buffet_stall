@@ -1,10 +1,69 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion, useScroll } from "framer-motion";
 import { ChevronDown, ShieldCheck, Cpu, Flame, Layers } from "lucide-react";
 import { CRAFT_PROCESS, ENGINEERING_SPECS, FAQS } from "../data/stallsData";
 import { useSiteData } from "../hooks/useSiteData";
 
 const ICONS = [Cpu, Layers, Flame, ShieldCheck];
+
+function ManufacturingProcess() {
+  const timeline = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: timeline,
+    offset: ["start 70%", "end 70%"],
+  });
+
+  return (
+    <section aria-labelledby="process-title" className="mt-16 sm:mt-24">
+      <div className="mb-9 text-center sm:mb-12">
+        <p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-[#8B1A2B]">
+          From Sheet to Banquet
+        </p>
+        <h2 id="process-title" className="font-editorial text-balance text-3xl font-bold sm:text-5xl">
+          Our 4-Stage <em className="text-[#8B1A2B]">Manufacturing Process</em>
+        </h2>
+      </div>
+
+      <div ref={timeline} className="relative mx-auto max-w-5xl">
+        <div aria-hidden="true" className="absolute inset-y-0 left-4 w-0.5 bg-[#8B1A2B]/10 md:left-1/2">
+          <motion.div
+            className="h-full origin-top bg-gradient-to-b from-[#8B1A2B] via-[#D4AF37] to-[#8B1A2B]"
+            style={{ scaleY: reduceMotion ? 1 : scrollYProgress }}
+          />
+        </div>
+        <ol className="space-y-6 md:space-y-0">
+          {CRAFT_PROCESS.map(({step, title, desc}, index) => {
+            const Icon = ICONS[index];
+            const right = index % 2 === 1;
+            return (
+              <li key={step} className="relative flex items-center pl-12 md:pl-0">
+                <span aria-hidden="true" className={`absolute left-4 h-px w-8 bg-[#c9ac74] md:left-1/2 md:w-14 ${right ? "" : "md:-translate-x-full"}`} />
+                <span className="absolute left-4 z-10 grid size-8 -translate-x-1/2 place-items-center rounded-full bg-[#8B1A2B] text-xs font-bold text-white ring-4 ring-[#F4F5F7] md:left-1/2 md:size-11 md:text-sm">
+                  {step}
+                </span>
+                <motion.article
+                  initial={reduceMotion ? false : { opacity: 0, x: right ? 14 : -14, y: 26 }}
+                  whileInView={{ opacity: 1, x: 0, y: 0 }}
+                  viewport={{ once: true, amount: .24 }}
+                  transition={{ duration: .62, ease: [.22, 1, .36, 1] }}
+                  className={`w-full rounded-3xl border border-black/5 bg-white p-5 shadow-[0_8px_30px_#4119280a] sm:p-7 md:w-[calc(50%-3.5rem)] ${right ? "ml-auto" : ""}`}
+                >
+                  <div className="mb-4 flex items-center gap-3" aria-hidden="true">
+                    <span className="rounded-xl bg-[#8B1A2B]/[.07] p-3 text-[#8B1A2B]"><Icon size={22}/></span>
+                    <span className="h-0.5 w-10 bg-[#D4AF37]" />
+                  </div>
+                  <h3 className="font-editorial text-2xl font-bold leading-tight sm:text-3xl">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#52525B]">{desc}</p>
+                </motion.article>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
 
 export default function CraftPage() {
   const [openFaq, setOpenFaq] = useState(0);
@@ -65,76 +124,7 @@ export default function CraftPage() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-8 space-y-12">
-        {/* 4-Step Fabrication Pipeline */}
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#C8102E] mb-2">
-            From Sheet to Banquet
-          </p>
-          <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-[#141416] mb-6">
-            Our 4-Stage Manufacturing Process
-          </h2>
-
-          <div className="relative">
-            {/* Animated Desktop Pipeline Connector Beam */}
-            <motion.div
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-              className="hidden lg:block pointer-events-none absolute top-11 left-[12%] right-[12%] h-[2px] origin-left bg-gradient-to-r from-[#8B1A2B]/30 via-[#F5B800] to-[#8B1A2B]/30"
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {CRAFT_PROCESS.map((item, idx) => {
-                const Icon = ICONS[idx % ICONS.length];
-                return (
-                  <motion.div
-                    key={item.step}
-                    initial={{ opacity: 0, y: 28, scale: 0.95 }}
-                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true, amount: 0.12 }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 180,
-                      damping: 20,
-                      delay: idx * 0.1,
-                    }}
-                    whileHover={{ y: -10, scale: 1.02 }}
-                    whileTap={{ scale: 0.99 }}
-                    className="group relative overflow-hidden rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition-all duration-300 ease-out hover:bg-gradient-to-br hover:from-[#8B1A2B] hover:via-[#731323] hover:to-[#4A0A18] hover:ring-2 hover:ring-[#F5B800]/75 hover:shadow-[0_24px_50px_-12px_rgba(139,26,43,0.45)] cursor-pointer"
-                  >
-                    {/* Sweeping Metallic Sheen on Hover */}
-                    <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
-
-                    {/* Giant Subtle Watermark Step Number */}
-                    <span className="pointer-events-none select-none font-editorial absolute -bottom-4 right-3 text-7xl font-black text-[#141416]/[0.04] transition-colors duration-300 group-hover:text-white/[0.08]">
-                      {item.step}
-                    </span>
-
-                    <div className="relative z-10 flex items-center justify-between mb-5">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#8B1A2B] text-xs font-extrabold text-white shadow-sm ring-2 ring-[#8B1A2B]/15 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#F5B800] group-hover:text-[#141416] group-hover:ring-[#F5B800]/40">
-                        {item.step}
-                      </span>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F4F5F7] text-[#D4AF37] transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-white/15 group-hover:text-[#F5B800]">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                    </div>
-
-                    <h3 className="relative z-10 font-editorial text-2xl font-bold text-[#141416] transition-colors duration-300 group-hover:text-white">
-                      {item.title}
-                    </h3>
-                    <p className="relative z-10 mt-2 text-xs text-[#52525B] leading-relaxed text-justify transition-colors duration-300 group-hover:text-white/85">
-                      {item.desc}
-                    </p>
-
-                    {/* Bottom Gold Accent Bar Reveal */}
-                    <div className="absolute bottom-0 inset-x-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#F5B800] via-[#fde047] to-[#F5B800] transition-transform duration-300 ease-out group-hover:scale-x-100" />
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <ManufacturingProcess />
 
         {/* Technical Specification Matrix */}
         <div className="rounded-3xl bg-white p-6 sm:p-10 shadow-sm ring-1 ring-black/5">

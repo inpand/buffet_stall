@@ -58,9 +58,6 @@
       </button>
     </form>
 
-    <div class="mt-6 rounded-2xl bg-[#F4F5F7] p-3.5 text-center text-[11px] text-[#52525B]">
-      Default credentials: <strong class="text-[#8B1A2B]">admin</strong> / <strong class="text-[#8B1A2B]">Vijay@2026</strong>
-    </div>
   </div>
 </body>
 </html>

@@ -12,9 +12,9 @@ const LENGTH_CONFIG = {
 };
 
 const CAMERA_PRESETS = {
-  studio: { label: "45° Studio", pos: [4.9, 2.75, 5.9], target: [0, 1.05, 0] },
+  studio: { label: "Studio", pos: [4.9, 2.75, 5.9], target: [0, 1.05, 0] },
   front: { label: "Front", pos: [0, 1.45, 6.4], target: [0, 1.1, 0] },
-  top: { label: "Top Plan", pos: [0.01, 6.8, 1.2], target: [0, 0.9, 0] },
+  top: { label: "Top", pos: [0.01, 6.8, 1.2], target: [0, 0.9, 0] },
   side: { label: "Side", pos: [6.4, 1.6, 0.2], target: [0, 1.05, 0] },
 };
 
@@ -159,7 +159,7 @@ function makeNameBoardTex(text, glowHex) {
       ctx.shadowColor = glowHex;
       ctx.shadowBlur = 22;
       ctx.fillStyle = "#FFF9E6";
-      ctx.fillText((text || "VIJAY CATERING").toUpperCase().slice(0, 22), w / 2, h / 2);
+      ctx.fillText((text || "VIJAY CATERING").toUpperCase().slice(0, 22), w / 2, h / 2, w - 42);
     },
     1024,
     256
@@ -195,7 +195,7 @@ function makeMughalArchGeo() {
 
 export default function Customizer3DStage({
   finishId,
-  finishName,
+  finishName, image, photo, unavailable, onUnavailable,
   lengthId,
   gradeId,
   ledId,
@@ -206,8 +206,8 @@ export default function Customizer3DStage({
 }) {
   const mountRef = useRef(null);
   const [explodeView, setExplodeView] = useState(false);
-  const [autoOrbit, setAutoOrbit] = useState(true);
-  const [showGrid, setShowGrid] = useState(true);
+  const [autoOrbit, setAutoOrbit] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
   const [activePreset, setActivePreset] = useState("studio");
 
   const stateRef = useRef({ ledId, lengthId, ledBrightness, explodeView, autoOrbit, showGrid });
@@ -219,6 +219,7 @@ export default function Customizer3DStage({
   }, [ledId, lengthId, ledBrightness, explodeView, autoOrbit, showGrid]);
 
   const selectPreset = (presetKey) => {
+    setAutoOrbit(false);
     setActivePreset(presetKey);
     const p = CAMERA_PRESETS[presetKey];
     if (p) {
@@ -239,11 +240,17 @@ export default function Customizer3DStage({
 
     const width = container.clientWidth || 640;
     const height = container.clientHeight || 420;
-    const isNarrow = width < 520;
-    const camera = new THREE.PerspectiveCamera(isNarrow ? 52 : 38, width / height, 0.1, 100);
-    camera.position.set(isNarrow ? 6.1 : 4.9, isNarrow ? 3.2 : 2.75, isNarrow ? 7.5 : 5.9);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    camera.position.set(...CAMERA_PRESETS.studio.pos);
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    } catch {
+      onUnavailable(true);
+      return;
+    }
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -266,14 +273,19 @@ export default function Customizer3DStage({
     controls.minDistance = 3.2;
     controls.maxDistance = 11.5;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
-    controls.autoRotate = true;
+    controls.enablePan = false;
+    controls.addEventListener("start", () => {
+      cameraAnimRef.current = null;
+      setActivePreset(null);
+      setAutoOrbit(false);
+    });
     controls.autoRotateSpeed = 0.7;
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.58));
     const keyLight = new THREE.DirectionalLight(0xfff5e4, 2.5);
     keyLight.position.set(5, 9, 6);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.mapSize.set(width < 600 ? 1024 : 2048, width < 600 ? 1024 : 2048);
     keyLight.shadow.bias = -0.0004;
     scene.add(keyLight);
 
@@ -281,7 +293,7 @@ export default function Customizer3DStage({
     fillLight.position.set(-5, 5, 5);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xc8102e, 0.9);
+    const rimLight = new THREE.DirectionalLight(0xffce98, 0.65);
     rimLight.position.set(-6, 4, -5);
     scene.add(rimLight);
 
@@ -292,7 +304,7 @@ export default function Customizer3DStage({
     // CAD Studio Floor + Subtle Blueprint Grid
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(14, 64),
-      new THREE.MeshStandardMaterial({ color: 0x13141a, metalness: 0.55, roughness: 0.24 })
+      new THREE.MeshStandardMaterial({ color: 0x15161d, metalness: 0.15, roughness: 0.65 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
@@ -353,9 +365,13 @@ export default function Customizer3DStage({
       boardTex: null,
     };
 
+    let visible = true;
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+    observer.observe(container);
     let frameId;
     const animate = (now) => {
       frameId = requestAnimationFrame(animate);
+      if (!visible || container.hidden) return;
       const {
         ledId: curLed,
         lengthId: curLen,
@@ -365,6 +381,12 @@ export default function Customizer3DStage({
         showGrid: curGrid,
       } = stateRef.current;
 
+      const span = (LENGTH_CONFIG[curLen].scaleX * 5.6 + (curExplode ? 1 : 0));
+      const fov = Math.max(curExplode ? 49 : 37, 2 * Math.atan(span / (10 * camera.aspect)) * 180 / Math.PI);
+      if (Math.abs(camera.fov - fov) > 0.01) {
+        camera.fov += (fov - camera.fov) * 0.12;
+        camera.updateProjectionMatrix();
+      }
       controls.autoRotate = curOrbit;
       grid.visible = curGrid;
 
@@ -430,7 +452,7 @@ export default function Customizer3DStage({
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (!w || !h) return;
-      camera.fov = w < 520 ? 52 : 38;
+
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -441,7 +463,10 @@ export default function Customizer3DStage({
 
     return () => {
       cancelAnimationFrame(frameId);
+      observer.disconnect();
       resizeObserver.disconnect();
+      scene.traverse(obj => { obj.geometry?.dispose(); obj.material?.dispose(); });
+      renderer.domElement.remove();
       window.removeEventListener("resize", handleResize);
       controls.dispose();
       renderer.dispose();
@@ -450,7 +475,7 @@ export default function Customizer3DStage({
       );
       if (sceneRefs.current?.boardTex) sceneRefs.current.boardTex.dispose();
     };
-  }, []);
+  }, [onUnavailable]);
 
   // Rebuild stall geometry & tag explode layers
   useEffect(() => {
@@ -478,9 +503,11 @@ export default function Customizer3DStage({
       ssMat.roughness = 0.28;
     }
 
-    while (rootGroup.children.length > 0) {
-      rootGroup.remove(rootGroup.children[0]);
+    for (const mesh of rootGroup.children) {
+      mesh.geometry.dispose();
+      if (!Object.values(refs).includes(mesh.material)) mesh.material.dispose();
     }
+    rootGroup.clear();
 
     const darkBrown = new THREE.MeshStandardMaterial({ color: 0x241612, metalness: 0.45, roughness: 0.28 });
     const ivoryMat = new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.42, metalness: 0.1 });
@@ -671,15 +698,24 @@ export default function Customizer3DStage({
         add(coil, { x: 0, y: 0.44, z: 0 });
       }
 
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.13, 20), ssMat);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.13, 32), ssMat);
       pot.position.set(xPos, deckY + (includeInduction ? 0.02 : 0), 0.08);
       add(pot, { x: 0, y: 0.62, z: 0 });
 
       const lid = new THREE.Mesh(
-        new THREE.SphereGeometry(0.15, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.SphereGeometry(0.19, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2),
         goldMat
       );
       lid.position.set(xPos, deckY + 0.06 + (includeInduction ? 0.02 : 0), 0.08);
+      lid.scale.y = 0.66;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.012, 8, 32), ssMat);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.copy(lid.position);
+      add(rim, { x: 0, y: 0.62, z: 0 });
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 16, Math.PI), ssMat);
+      handle.position.copy(lid.position);
+      handle.position.y += 0.12;
+      add(handle, { x: 0, y: 0.78, z: 0 });
       add(lid, { x: 0, y: 0.78, z: 0 });
     }
 
@@ -710,87 +746,26 @@ export default function Customizer3DStage({
 
   const lenInfo = LENGTH_CONFIG[lengthId] ?? LENGTH_CONFIG["12ft"];
 
-  return (
-    <div className="relative h-[390px] sm:h-auto sm:aspect-[16/11] w-full overflow-hidden rounded-3xl bg-[#0B0C11] shadow-2xl ring-1 ring-black/15">
-      <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
-
-      {/* Top Futuristic Telemetry HUD */}
-      <div className="pointer-events-none absolute top-2.5 sm:top-3.5 left-2.5 sm:left-3.5 right-2.5 sm:right-3.5 flex flex-wrap items-center justify-between gap-2">
-        <span className="rounded-full bg-[#8B1A2B]/90 px-3 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md ring-1 ring-white/15">
-          {finishName} • {lenInfo.dims}
-        </span>
-
-        {/* Interactive Explode & Auto-Orbit Controls */}
-        <div className="pointer-events-auto flex items-center gap-1.5">
-          <button
-            onClick={() => setExplodeView((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
-              explodeView
-                ? "bg-[#F5B800] text-[#141416] shadow-md"
-                : "bg-black/65 text-white ring-1 ring-white/20 hover:bg-white/15"
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            <span>{explodeView ? "Assemble" : "Explode View"}</span>
-          </button>
-
-          <button
-            onClick={() => setShowGrid((v) => !v)}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition cursor-pointer ${
-              showGrid
-                ? "bg-white/20 text-[#F5B800] ring-1 ring-[#F5B800]/50"
-                : "bg-black/65 text-white ring-1 ring-white/20 hover:bg-white/15"
-            }`}
-            title="Toggle CAD Floor Grid"
-          >
-            <Grid className="h-3.5 w-3.5" />
-          </button>
-
-          <button
-            onClick={() => selectPreset("studio")}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-md ring-1 ring-white/20 hover:bg-white/15 cursor-pointer"
-            title="Reset Camera View"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-
-          <button
-            onClick={() => setAutoOrbit((v) => !v)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-md ring-1 ring-white/20 hover:bg-white/15 cursor-pointer"
-            title={autoOrbit ? "Pause Rotation" : "Resume Rotation"}
-          >
-            {autoOrbit ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-          </button>
+  const showPhoto = photo || unavailable;
+  return <>
+    <div className="cs-stage">
+      <div className="cs-canvas" hidden={showPhoto} ref={mountRef}/>
+      {showPhoto ? <img src={image} alt={finishName + " reference stall"}/> : <>
+        <div className="cs-tools">
+          <button aria-pressed={explodeView} onClick={() => setExplodeView(!explodeView)}><Layers/>{explodeView ? "Assemble" : "Layers"}</button>
+          <button title="Floor grid" aria-pressed={showGrid} onClick={() => setShowGrid(!showGrid)}><Grid/></button>
+          <button title="Reset camera" onClick={() => selectPreset("studio")}><RotateCcw/></button>
+          <button title={autoOrbit ? "Pause rotation" : "Start rotation"} onClick={() => {setActivePreset(null); setAutoOrbit(!autoOrbit);}}>{autoOrbit ? <Pause/> : <Play/>}</button>
         </div>
-      </div>
-
-      {/* Bottom Camera Presets + Live Specs HUD */}
-      <div className="pointer-events-none absolute bottom-3.5 left-3.5 right-3.5 rounded-2xl bg-black/78 px-4 py-3 text-white backdrop-blur-md ring-1 ring-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
-          {Object.entries(CAMERA_PRESETS).map(([key, p]) => (
-            <button
-              key={key}
-              onClick={() => selectPreset(key)}
-              className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer ${
-                activePreset === key
-                  ? "bg-[#C8102E] text-white"
-                  : "bg-white/10 text-zinc-300 hover:bg-white/20"
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
+        <div className="cs-angles">
+          {Object.entries(CAMERA_PRESETS).map(([key,p]) =>
+            <button key={key} aria-pressed={key === activePreset} onClick={() => selectPreset(key)}>{p.label}</button>)}
         </div>
-
-        <div className="flex items-center gap-3 text-[11px] text-zinc-300">
-          <span>
-            Est. Weight: <strong className="text-[#F5B800]">{lenInfo.weight}</strong>
-          </span>
-          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white">
-            {lenInfo.chafers} Chafers
-          </span>
-        </div>
-      </div>
+      </>}
     </div>
-  );
+    <div className="cs-caption">
+      {showPhoto ? (unavailable ? "3D unavailable · Reference photo only" : "Reference photo · Options appear in 3D") : "Drag to rotate · Pinch or scroll to zoom"}
+      <strong>{lenInfo.dims} · {lenInfo.chafers} chafers · {lenInfo.weight}</strong>
+    </div>
+  </>;
 }

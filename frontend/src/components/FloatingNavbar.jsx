@@ -24,9 +24,10 @@ export default function FloatingNavbar() {
 
   return (
     <motion.header
+      onKeyDown={(event) => { if (event.key === "Escape") setMobileOpen(false) }}
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.55, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.55, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed left-0 right-0 z-50 flex justify-center pointer-events-none transition-all duration-300 ease-out ${
         scrolled ? "top-0 px-0" : "top-4 px-3 sm:px-6"
       }`}
@@ -41,6 +42,7 @@ export default function FloatingNavbar() {
         {/* Left Brand Badge */}
         <NavLink
           to="/"
+          onClick={() => setMobileOpen(false)}
           className="flex items-center gap-2.5 rounded-full bg-white/10 pr-3.5 pl-1 py-1 transition hover:bg-white/20 shrink-0"
         >
           <span className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white p-1 shadow-md ring-2 ring-[#F5B800] overflow-hidden shrink-0">
@@ -61,7 +63,7 @@ export default function FloatingNavbar() {
         </NavLink>
 
         {/* Center Multi-Page Nav Links */}
-        <div className="hidden md:flex items-center gap-1 lg:gap-1.5 text-xs font-medium text-white/85">
+        <div className="hidden lg:flex items-center gap-1 lg:gap-1.5 text-xs font-medium text-white/85">
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
@@ -84,6 +86,7 @@ export default function FloatingNavbar() {
         <div className="flex items-center gap-1.5 sm:gap-2 pr-0.5 sm:pr-1 shrink-0">
           <NavLink
             to="/customizer"
+            onClick={() => setMobileOpen(false)}
             className="whitespace-nowrap rounded-full bg-[#F5B800] px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-[#141416] shadow-sm transition hover:scale-105 hover:bg-[#ffd038]"
           >
             Get Quote
@@ -91,7 +94,8 @@ export default function FloatingNavbar() {
 
           <button
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white cursor-pointer"
+            className="lg:hidden flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white cursor-pointer"
+            aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -105,7 +109,7 @@ export default function FloatingNavbar() {
             initial={{ opacity: 0, y: -10, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.96 }}
-            className="pointer-events-auto md:hidden absolute top-16 left-4 right-4 rounded-3xl bg-[#8B1A2B]/98 p-3 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-md flex flex-col gap-1"
+            className="pointer-events-auto lg:hidden absolute top-full mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto left-4 right-4 rounded-3xl bg-[#8B1A2B]/98 p-3 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-md flex flex-col gap-1"
           >
             {NAV_LINKS.map((link) => (
               <NavLink

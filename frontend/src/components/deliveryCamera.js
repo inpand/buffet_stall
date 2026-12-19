@@ -5,7 +5,10 @@
  */
 // time    yaw   pitch   aim X   aim Y   height  width  lens
 const shots = [
-  [0,       0,   10.9,    0,     3.95,    16.5,   27,   34],
+  [0,       20,   11,     10.1,  5.04,    15.5,   23,   30],
+  [.022,    20,   11,     10.1,  5.04,    15.5,   23,   30],
+  [.16,     4,   10,      5.7,   4.65,    15,     23,   34],
+  [.245,    0,   10.9,    0,     3.95,    16.5,   27,   34],
   [.39,     0,   10.9,    0,     3.95,    16.5,   27,   34],
   [.414,   -4,    5.2,   -.25,   1.76,    11.9,   15.6, 31],
   [.437,    5,    4.6,    0,     1.76,    11.5,   15.4, 30],
@@ -24,8 +27,14 @@ const shots = [
   [.813,    4,    9,      .1,    1.95,    13.5,   15.8, 32],
   [.875,   24,   17,      .4,    2.13,    14.5,   16.2, 33],
   [.921,   43,   27,      .7,    2.28,    17,     17.8, 34],
-  [.975,   19,    9,      .25,   3.04,    13.1,   16.8, 31],
-  [1,      16,    8,      .15,   3.05,    12.8,   16.6, 30],
+  [.975,   19,    9,      .25,   4.25,    17.5,   21.5, 31],
+  [1,      -6,    9,    -2.6,    4.65,    17.5,   24,   30],
+  [1.0512,-67,   11,    -5.5,    1.94,     8.5,   10,   32],
+  [1.1024,-65,   10,    -5.85,   1.94,     8.5,   10,   32],
+  [1.18,  -29,   10,    -7.1,    1.98,     8.8,   11,   32],
+  [1.225, -22,    8,    -7.52,   1.72,     8.4,   10,   32],
+  [1.285,  -8,    8,    -8,      3.12,    13.5,   17,   31],
+  [1.32,   -4,    7,    -8,      5.32,    19.2,   23,   30],
 ];
 
 // Shape-preserving Hermite interpolation matches velocities at each waypoint
@@ -70,7 +79,8 @@ export function frameDelivery(camera, p, {truckX, lane, follow, offset, roadHead
   const heading = yaw*rad + roadHeading * (overhead * .26 * (1-lock) - lock);
   const planar = Math.cos(pitch*rad) * radius;
   const x = -7.55 + (truckX + 7.55) * follow + aim * (1 + lock*(Math.cos(roadHeading)-1));
-  const z = lane * (.5 + follow * .5) + offset * (.88 + .12*lock) + aim * Math.sin(roadHeading)*lock;
+  const move = Math.min(1,Math.max(0,(p-1.23)/.072));
+  const z = -6.4 * move * move * (3-2*move) + lane * (.5 + follow * .5) + offset * (.88 + .12*lock) + aim * Math.sin(roadHeading)*lock;
   camera.position.set(x + Math.sin(heading)*planar, height + Math.sin(pitch*rad)*radius, z + Math.cos(heading)*planar);
   camera.lookAt(x, height, z);
   camera.translateX(span * .165 * shift);
