@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
 import { ARC_SHOWCASE_CARDS, BRAND_INFO } from "../data/stallsData";
 
@@ -119,31 +119,51 @@ export default function FannedArcCarousel() {
                   opacity: targetOpacity,
                   zIndex,
                 }}
+                whileHover={{
+                  y: targetY - 10,
+                  scale: isCenter ? 1.07 : targetScale + 0.04,
+                }}
                 transition={{
                   type: "spring",
                   stiffness: isSpread ? 230 : 300,
                   damping: isSpread ? 22 : 20,
                 }}
                 style={{ pointerEvents: isSpread && isVisible ? "auto" : isCenter ? "auto" : "none" }}
-                className={`absolute w-[210px] sm:w-[260px] aspect-[3/4] overflow-hidden rounded-[1.75rem] bg-white p-2 shadow-[0_24px_60px_rgba(0,0,0,0.16)] cursor-pointer ${
+                className={`group absolute w-[210px] sm:w-[260px] aspect-[3/4] overflow-hidden rounded-3xl bg-[#141416] cursor-pointer transition-shadow duration-300 ${
                   isCenter
-                    ? "ring-2 ring-[#C8102E]"
-                    : "ring-1 ring-black/10 hover:ring-[#8B1A2B]/40"
+                    ? "ring-2 ring-[#F5B800]/85 shadow-[0_28px_65px_rgba(139,26,43,0.34)]"
+                    : "shadow-[0_18px_42px_rgba(0,0,0,0.22)]"
                 }`}
               >
-                <div className="relative h-full w-full overflow-hidden rounded-[1.35rem] bg-[#141416]">
+                <div className="relative h-full w-full overflow-hidden">
                   <img
                     src={card.image}
                     alt={card.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3.5 text-left text-white">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#F5B800]">
+                  {/* Sweeping Metallic Sheen on Hover */}
+                  <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/18 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
+
+                  {isCenter && (
+                    <span className="absolute top-3 right-3 rounded-full bg-[#F5B800] px-2.5 py-1 text-[11px] font-extrabold text-[#141416] shadow-md">
                       {card.price}
                     </span>
-                    <p className="font-editorial text-lg font-bold leading-tight">
+                  )}
+
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-left text-white">
+                    {!isCenter && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#F5B800]">
+                        {card.price}
+                      </span>
+                    )}
+                    <p className="font-editorial text-lg sm:text-xl font-bold leading-tight">
                       {card.title}
                     </p>
+                    {isCenter && (
+                      <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/75">
+                        {card.subtitle}
+                      </p>
+                    )}
                   </div>
                 </div>
               </motion.div>
@@ -153,12 +173,39 @@ export default function FannedArcCarousel() {
 
         {/* Active Card Info & Controls */}
         <div className="mt-6 flex flex-col items-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#71717A]">
-            {activeCard.subtitle}
-          </p>
-          <h3 className="font-editorial mt-1 text-3xl font-bold text-[#141416]">
-            {activeCard.title}
-          </h3>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeCard.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22 }}
+              className="text-center"
+            >
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#C8102E]">
+                {activeCard.subtitle}
+              </p>
+              <h3 className="font-editorial mt-1 text-3xl sm:text-4xl font-bold text-[#141416]">
+                {activeCard.title}
+              </h3>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Active Card Dot Indicators */}
+          <div className="mt-3 flex items-center gap-1.5">
+            {ARC_SHOWCASE_CARDS.map((c, idx) => (
+              <button
+                key={c.id}
+                onClick={() => setActiveIndex(idx)}
+                aria-label={`Select ${c.title}`}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  idx === activeIndex
+                    ? "w-6 bg-[#8B1A2B]"
+                    : "w-1.5 bg-[#141416]/20 hover:bg-[#8B1A2B]/50"
+                }`}
+              />
+            ))}
+          </div>
 
           <div className="mt-5 flex items-center gap-3">
             <button

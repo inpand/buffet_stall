@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { RotateCcw } from "lucide-react";
 
 function createCanvasTex(drawFn, w = 1024, h = 1024) {
   const canvas = document.createElement("canvas");
@@ -766,9 +765,11 @@ function easeOutCubic(t) {
   return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 }
 
-export default function Stall3DStage({ modelId, modelTitle, labelClassName = "left-0" }) {
+const TOTAL_DURATION = 6.7;
+
+export default function Stall3DStage({ modelId, modelTitle }) {
   const mountRef = useRef(null);
-  const [rebuildCount, setRebuildCount] = useState(0);
+  const playback = useRef(null);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -3020,8 +3021,10 @@ export default function Stall3DStage({ modelId, modelTitle, labelClassName = "le
     const sweepLight = new THREE.PointLight(0xffb347, 0, 10);
     scene.add(sweepLight);
 
-    const TIME_SCALE = 3.4; // fast build (~2 seconds)
-    const TOTAL_DURATION = 6.7;
+    const TIME_SCALE = 1.6;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    playback.current = reduced ? TOTAL_DURATION : null;
     const startTime = performance.now();
     let frameId;
     let lastNow = startTime;
@@ -3031,11 +3034,12 @@ export default function Stall3DStage({ modelId, modelTitle, labelClassName = "le
       const t = now / 1000;
       const dt = Math.min(0.05, (now - lastNow) / 1000);
       lastNow = now;
-      const elapsed = ((now - startTime) / 1000) * TIME_SCALE;
+      const elapsed = playback.current ?? Math.max(0, (now - startTime) / 1000) * TIME_SCALE;
 
       parts.forEach((mesh) => {
         const { startSec, endSec, targetPos, targetScale, fromY, fromScale } = mesh.userData;
-        if (elapsed >= startSec) {
+        mesh.visible = elapsed >= startSec;
+        if (mesh.visible) {
           mesh.visible = true;
           const k = easeOutCubic((elapsed - startSec) / (endSec - startSec));
           mesh.position.set(targetPos.x, targetPos.y + fromY * (1 - k), targetPos.z);
@@ -3055,7 +3059,7 @@ export default function Stall3DStage({ modelId, modelTitle, labelClassName = "le
       });
 
       // Sparkles
-      sparks.visible = elapsed > 3.5;
+      sparks.visible = !reduced && elapsed > 3.5;
       if (sparks.visible) {
         for (let i = 0; i < SPARKS; i++) {
           sparkPos[i * 3 + 1] += sparkSpeed[i] * dt;
@@ -3068,7 +3072,7 @@ export default function Stall3DStage({ modelId, modelTitle, labelClassName = "le
 
       extraAnim.forEach((fn) => fn(t, dt, elapsed));
 
-      controls.autoRotate = elapsed > TOTAL_DURATION;
+      controls.autoRotate = !reduced && elapsed > TOTAL_DURATION;
       controls.update();
       renderer.render(scene, camera);
     };
@@ -3101,28 +3105,14 @@ export default function Stall3DStage({ modelId, modelTitle, labelClassName = "le
       renderer.dispose();
       disposables.forEach((d) => d.dispose());
     };
-  }, [modelId, rebuildCount]);
+  }, [modelId]);
 
   return (
-    <div className="relative h-[420px] sm:h-[540px] lg:h-[660px] w-full">
-      <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
-
-      <div className={`pointer-events-none absolute top-0 max-w-[70%] ${labelClassName}`}>
-        <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em] text-[#F5B800]">
-          Interactive 3D • Drag to Rotate
-        </span>
-        <p className="font-editorial text-base sm:text-xl font-bold leading-tight text-white">
-          {modelTitle}
-        </p>
+    <div>
+      <div className="relative h-[clamp(260px,40svh,410px)] lg:h-[clamp(400px,60svh,640px)]">
+        <div className="absolute inset-x-[15%] bottom-[12%] h-8 rounded-[50%] bg-[#613a1b]/20 blur-xl pointer-events-none" />
+        <div ref={mountRef} aria-label={modelTitle} className="relative h-full w-full cursor-grab active:cursor-grabbing" />
       </div>
-
-      <button
-        onClick={() => setRebuildCount((c) => c + 1)}
-        className="absolute right-0 top-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold text-white/70 transition hover:text-[#F5B800] cursor-pointer"
-      >
-        <RotateCcw className="h-3.5 w-3.5" />
-        <span>Replay</span>
-      </button>
     </div>
   );
 }

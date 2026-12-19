@@ -12,6 +12,13 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
   const navigate = useNavigate();
 
   const [currentPage, setCurrentPage] = useState(0);
+  const stallsRef = useRef(stalls);
+  const onSelectStallRef = useRef(onSelectStall);
+
+  useEffect(() => {
+    stallsRef.current = stalls;
+    onSelectStallRef.current = onSelectStall;
+  }, [stalls, onSelectStall]);
 
   // Total pages: Front Cover (1) + 2 pages per stall + Back Cover (1)
   const totalPages = 2 + stalls.length * 2;
@@ -21,10 +28,9 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
   const stallsKey = stalls.map((s) => s.id).join(",");
 
   useEffect(() => {
-    setCurrentPage(0);
     const host = hostRef.current;
     const source = pagesSourceRef.current;
-    if (!host || !source || stalls.length === 0) return;
+    if (!host || !source || stallsRef.current.length === 0) return;
 
     host.innerHTML = "";
     const bookEl = document.createElement("div");
@@ -64,9 +70,9 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
         e.preventDefault();
         e.stopPropagation();
         const stallId = specBtn.getAttribute("data-stall-id");
-        const found = stalls.find((s) => s.id === stallId);
-        if (found && onSelectStall) {
-          onSelectStall(found);
+        const found = stallsRef.current.find((s) => s.id === stallId);
+        if (found && onSelectStallRef.current) {
+          onSelectStallRef.current(found);
         }
         return;
       }
@@ -81,8 +87,10 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
 
     host.addEventListener("click", handleHostClick);
     flipRef.current = pageFlip;
+    const resetTimer = setTimeout(() => setCurrentPage(0), 0);
 
     return () => {
+      clearTimeout(resetTimer);
       host.removeEventListener("click", handleHostClick);
       try {
         pageFlip.destroy();

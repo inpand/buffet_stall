@@ -74,39 +74,65 @@ export default function CraftPage() {
             Our 4-Stage Manufacturing Process
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {CRAFT_PROCESS.map((item, idx) => {
-              const Icon = ICONS[idx % ICONS.length];
-              return (
-                <motion.div
-                  key={item.step}
-                  initial={{ opacity: 0, y: -26, scale: 0.96 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.12 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 180,
-                    damping: 20,
-                    delay: idx * 0.08,
-                  }}
-                  whileHover={{ y: -6 }}
-                  className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#8B1A2B] text-xs font-extrabold text-white">
+          <div className="relative">
+            {/* Animated Desktop Pipeline Connector Beam */}
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              className="hidden lg:block pointer-events-none absolute top-11 left-[12%] right-[12%] h-[2px] origin-left bg-gradient-to-r from-[#8B1A2B]/30 via-[#F5B800] to-[#8B1A2B]/30"
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {CRAFT_PROCESS.map((item, idx) => {
+                const Icon = ICONS[idx % ICONS.length];
+                return (
+                  <motion.div
+                    key={item.step}
+                    initial={{ opacity: 0, y: 28, scale: 0.95 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 180,
+                      damping: 20,
+                      delay: idx * 0.1,
+                    }}
+                    whileHover={{ y: -10, scale: 1.02 }}
+                    whileTap={{ scale: 0.99 }}
+                    className="group relative overflow-hidden rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition-all duration-300 ease-out hover:bg-gradient-to-br hover:from-[#8B1A2B] hover:via-[#731323] hover:to-[#4A0A18] hover:ring-2 hover:ring-[#F5B800]/75 hover:shadow-[0_24px_50px_-12px_rgba(139,26,43,0.45)] cursor-pointer"
+                  >
+                    {/* Sweeping Metallic Sheen on Hover */}
+                    <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
+
+                    {/* Giant Subtle Watermark Step Number */}
+                    <span className="pointer-events-none select-none font-editorial absolute -bottom-4 right-3 text-7xl font-black text-[#141416]/[0.04] transition-colors duration-300 group-hover:text-white/[0.08]">
                       {item.step}
                     </span>
-                    <Icon className="h-5 w-5 text-[#D4AF37]" />
-                  </div>
-                  <h3 className="font-editorial text-2xl font-bold text-[#141416]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-xs text-[#52525B] leading-relaxed text-justify">
-                    {item.desc}
-                  </p>
-                </motion.div>
-              );
-            })}
+
+                    <div className="relative z-10 flex items-center justify-between mb-5">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#8B1A2B] text-xs font-extrabold text-white shadow-sm ring-2 ring-[#8B1A2B]/15 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#F5B800] group-hover:text-[#141416] group-hover:ring-[#F5B800]/40">
+                        {item.step}
+                      </span>
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F4F5F7] text-[#D4AF37] transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-white/15 group-hover:text-[#F5B800]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                    </div>
+
+                    <h3 className="relative z-10 font-editorial text-2xl font-bold text-[#141416] transition-colors duration-300 group-hover:text-white">
+                      {item.title}
+                    </h3>
+                    <p className="relative z-10 mt-2 text-xs text-[#52525B] leading-relaxed text-justify transition-colors duration-300 group-hover:text-white/85">
+                      {item.desc}
+                    </p>
+
+                    {/* Bottom Gold Accent Bar Reveal */}
+                    <div className="absolute bottom-0 inset-x-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#F5B800] via-[#fde047] to-[#F5B800] transition-transform duration-300 ease-out group-hover:scale-x-100" />
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
