@@ -13,6 +13,7 @@ export default function ContactPage() {
     e.preventDefault();
     fetch("/api/enquiries", {
       method: "POST",
+      keepalive: true,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, city, stallType, notes }),
     }).catch(() => {
@@ -20,8 +21,8 @@ export default function ContactPage() {
     });
 
     const msg = `Hello Vijay Buffet Stall Manufacturing!\nName/Catering: ${
-      name || "Customer"
-    }\nCity: ${city || "Coimbatore"}\nRequirement: ${stallType}\nNotes: ${
+      name.trim()
+    }\nCity: ${city.trim() || "To be confirmed"}\nRequirement: ${stallType}\nNotes: ${
       notes || "Please share catalog & pricing."
     }`;
     window.open(
@@ -62,7 +63,7 @@ export default function ContactPage() {
             viewport={{ once: true, amount: 0.1 }}
             transition={{ type: "spring", stiffness: 180, damping: 20 }}
             onSubmit={handleSubmit}
-            className="lg:col-span-6 rounded-3xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-black/5 space-y-4"
+            className="lg:col-span-6 min-w-0 rounded-3xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-black/5 space-y-4"
           >
             <h2 className="font-editorial text-3xl font-bold text-[#141416]">
               Request a Factory Quote
@@ -70,25 +71,25 @@ export default function ContactPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold text-[#52525B]">
+                <label htmlFor="contact-name" className="text-xs font-bold text-[#52525B]">
                   Your Name / Catering Brand
                 </label>
                 <input
                   type="text"
-                  required
-                  value={name}
+                  required pattern=".*\S.*" title="Enter your name or catering brand"
+                  id="contact-name" maxLength={150} value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Sri Sai Catering"
                   className="mt-1.5 w-full rounded-2xl bg-[#F4F5F7] px-4 py-3 text-xs font-medium ring-1 ring-black/10 focus:outline-none focus:ring-2 focus:ring-[#8B1A2B]"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-[#52525B]">
+                <label htmlFor="contact-city" className="text-xs font-bold text-[#52525B]">
                   City / Delivery Location
                 </label>
                 <input
                   type="text"
-                  value={city}
+                  id="contact-city" maxLength={100} value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="e.g. Coimbatore / Chennai"
                   className="mt-1.5 w-full rounded-2xl bg-[#F4F5F7] px-4 py-3 text-xs font-medium ring-1 ring-black/10 focus:outline-none focus:ring-2 focus:ring-[#8B1A2B]"
@@ -97,11 +98,11 @@ export default function ContactPage() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-[#52525B]">
+              <label htmlFor="contact-stallType" className="text-xs font-bold text-[#52525B]">
                 Product Category
               </label>
               <select
-                value={stallType}
+                id="contact-stallType" value={stallType}
                 onChange={(e) => setStallType(e.target.value)}
                 className="mt-1.5 w-full rounded-2xl bg-[#F4F5F7] px-4 py-3 text-xs font-medium ring-1 ring-black/10 focus:outline-none focus:ring-2 focus:ring-[#8B1A2B]"
               >
@@ -114,12 +115,12 @@ export default function ContactPage() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-[#52525B]">
+              <label htmlFor="contact-notes" className="text-xs font-bold text-[#52525B]">
                 Dimensions / Chafing Dish Count / Notes
               </label>
               <textarea
                 rows={4}
-                value={notes}
+                id="contact-notes" maxLength={1500} value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. Need 12 ft royal gold stall with 5 chafing dishes + LED name board..."
                 className="mt-1.5 w-full rounded-2xl bg-[#F4F5F7] px-4 py-3 text-xs font-medium ring-1 ring-black/10 focus:outline-none focus:ring-2 focus:ring-[#8B1A2B]"
@@ -131,7 +132,7 @@ export default function ContactPage() {
               className="flex w-full items-center justify-center gap-2 rounded-full bg-[#C8102E] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#C8102E]/25 transition hover:bg-[#8B1A2B] cursor-pointer"
             >
               <Send className="h-4 w-4" />
-              <span>Send Directly on WhatsApp</span>
+              <span>Continue to WhatsApp</span>
             </button>
           </motion.form>
 
@@ -141,7 +142,7 @@ export default function ContactPage() {
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 0.1 }}
             transition={{ type: "spring", stiffness: 180, damping: 20, delay: 0.1 }}
-            className="lg:col-span-6 space-y-6"
+            className="lg:col-span-6 min-w-0 break-words space-y-6"
           >
             <div className="rounded-3xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-black/5 space-y-4">
               <div className="flex items-start gap-3">

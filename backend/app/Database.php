@@ -27,12 +27,16 @@ class Database
         ]);
 
         $dbName = preg_replace('/[^a-zA-Z0-9_]/', '', $db['name']);
-        $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        if (getenv('DB_AUTO_SETUP') !== '0') {
+            $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        }
         $pdo->exec("USE `{$dbName}`");
 
         self::$pdo = $pdo;
-        self::migrate($pdo);
-        self::seed($pdo);
+        if (getenv('DB_AUTO_SETUP') !== '0') {
+            self::migrate($pdo);
+            self::seed($pdo);
+        }
 
         return self::$pdo;
     }
@@ -53,11 +57,12 @@ class Database
     private static function seed(PDO $pdo): void
     {
         $userCount = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
-        if ($userCount === 0) {
+        $initialPassword = getenv('ADMIN_INITIAL_PASSWORD');
+        if ($userCount === 0 && $initialPassword !== false && trim($initialPassword) !== '') {
             $stmt = $pdo->prepare('INSERT INTO users (username, password_hash, full_name) VALUES (:u, :p, :n)');
             $stmt->execute([
                 ':u' => 'admin',
-                ':p' => password_hash('Vijay@2026', PASSWORD_DEFAULT),
+                ':p' => password_hash($initialPassword, PASSWORD_DEFAULT),
                 ':n' => 'Vijay Factory Admin',
             ]);
         }

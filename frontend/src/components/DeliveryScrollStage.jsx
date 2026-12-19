@@ -1,3 +1,5 @@
+import { createHandover } from "./deliveryHandover";
+import { buildWorkshop } from "./deliveryWorkshop";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -16,7 +18,7 @@ const CHAPTERS = [
   ["Workshop", "Ready for", "loading.", "We wrap each counter and protect its corners before lifting."],
   ["Dispatch", "On the", "road.", "Loose fittings stay separate from the polished steel to prevent scuffs."],
   ["Highway", "Care at", "every turn.", ""],
-  ["Arrival", "At your", "venue.", "Plan access for the truck and a clear space to unload your stall."],
+  ["Arrival", "At your", "venue.", "The truck stops in the forecourt. Scroll to open the rear doors."],
 ];
 
 // Shared dimensions for both crates, the four twist locks and the trailer seat.
@@ -38,7 +40,13 @@ const rates = beats.map((_,i) => {
   if (i === beats.length-1) return slope(i-1);
   return 2 / (1/slope(i-1) + 1/slope(i));
 });
+const arrivalStart = .76;
+function unloadTime(progress) {
+  return clamp01((progress-arrivalStart)/(1-arrivalStart));
+}
+
 function sceneTime(progress) {
+  progress = Math.min(1, progress/arrivalStart);
   const i = Math.max(0, beats.findIndex(([x]) => x >= progress) - 1);
   const [x0,y0] = beats[i], [x1,y1] = beats[i+1];
   const dx = x1-x0, t = (progress-x0)/dx;
@@ -147,36 +155,6 @@ function makeCorrugatedTex(baseHex, stripeHex, brandText) {
   return tex;
 }
 
-function createCorrugatedContainer(w, h, d, colorHex, darkMetalMat) {
-  const group = new THREE.Group();
-  const tex = makeCorrugatedTex(colorHex, null, null);
-  const bodyMat = new THREE.MeshStandardMaterial({
-    map: tex,
-    roughness: 0.36,
-    metalness: 0.26,
-  });
-
-  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bodyMat);
-  body.castShadow = true;
-  body.receiveShadow = true;
-  group.add(body);
-
-  const postGeo = new THREE.BoxGeometry(0.12, h, 0.12);
-  [
-    [-w / 2 + 0.06, d / 2 - 0.06],
-    [-w / 2 + 0.06, -d / 2 + 0.06],
-    [w / 2 - 0.06, d / 2 - 0.06],
-    [w / 2 - 0.06, -d / 2 + 0.06],
-  ].forEach(([px, pz]) => {
-    const post = new THREE.Mesh(postGeo, darkMetalMat);
-    post.position.set(px, 0, pz);
-    group.add(post);
-  });
-
-  return { group, tex };
-}
-
-// Batch rigid fittings per material without merging moving joints or wheels.
 function batchFittings(parent) {
   const sets = new Map();
   for (const child of parent.children) {
@@ -271,17 +249,19 @@ export default function DeliveryScrollStage({ progress }) {
     const roomEnv = new RoomEnvironment();
     const envTarget = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envTarget.texture;
+    scene.environmentIntensity = .68;
     roomEnv.dispose();
 
     // Crisp Studio Lighting
     scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.72));
-    const sun = new THREE.DirectionalLight(0xfff8ee, 1.9);
+    const sun = new THREE.DirectionalLight(0xfff1da, 2.15);
     sun.position.set(10, 18, 14);
     sun.castShadow = true;
     const shadowSize = width < 760 ? 1024 : 1536;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     sun.shadow.bias = -0.0003;
     sun.shadow.normalBias = 0.02;
+    sun.shadow.radius = 3;
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 60;
     sun.shadow.camera.left = -20;
@@ -370,7 +350,7 @@ export default function DeliveryScrollStage({ progress }) {
 
     const trailerBox = new THREE.Mesh(new THREE.BoxGeometry(LOAD.length, LOAD.height, LOAD.depth), [
       trailerTopMat,
-      trailerTopMat,
+      new THREE.MeshBasicMaterial({visible:false}),
       trailerTopMat,
       darkMetalMat,
       trailerMat,
@@ -565,7 +545,7 @@ export default function DeliveryScrollStage({ progress }) {
     for (const side of [-1, 1]) {
       // Recessed end doors, locking rods and corner rails travel with the load.
       const end = side * (LOAD.length / 2 + .008);
-      for (const z of [-.67,-.21,.21,.67]) {
+      if (side > 0) for (const z of [-.67,-.21,.21,.67]) {
         box(trailerBox, silverMat, .045, LOAD.height - .18, .04, end, 0, z);
         box(trailerBox, darkMetalMat, .06, .055, .16, end, -.48, z);
       }
@@ -704,10 +684,38 @@ export default function DeliveryScrollStage({ progress }) {
     // The hall comes into view on the final bend.
     const hall = new THREE.Group();
     scene.add(hall);
-    const stone = paint(0xd6bb92);
-    const door = paint(0x592432);
-    const foliage = paint(0x354d38);
-    box(hall, stone, 18, 5.65, .55, 0, 2.825, 0);
+    const stone = paint(0xba906b);
+    const door = paint(0x381520);
+    const foliage = paint(0x143c30);
+    const bronze = new THREE.MeshStandardMaterial({color:0xab682a, metalness:.64, roughness:.34});
+    const limestone = paint(0xead5b6);
+    // Backlit glazing with a warm pool of light under each arch.
+    const windowCanvas = document.createElement("canvas");
+    windowCanvas.width = 256;
+    windowCanvas.height = 384;
+    const glassCtx = windowCanvas.getContext("2d");
+    const glow = glassCtx.createRadialGradient(128, 60, 5, 128, 60, 330);
+    glow.addColorStop(0, "#ffe6a4");
+    glow.addColorStop(.36, "#cc8049");
+    glow.addColorStop(1, "#38202c");
+    glassCtx.fillStyle = glow;
+    glassCtx.fillRect(0, 0, 256, 384);
+    for (let i = 0; i < 32; i++) {
+      glassCtx.fillStyle = i % 2 ? "#41142722" : "#fff3c91a";
+      glassCtx.fillRect(i * 8, 0, 8, 384);
+    }
+    const windowTex = new THREE.CanvasTexture(windowCanvas);
+    windowTex.colorSpace = THREE.SRGBColorSpace;
+    disposableTex.push(windowTex);
+    const litGlass = new THREE.MeshBasicMaterial({map:windowTex, toneMapped:false});
+    const facade = box(hall, stone, 18, 5.65, 2.55, 0, 2.825, -1);
+    facade.receiveShadow = true;
+    box(hall, bronze, 18.6, .22, 3.2, 0, 5.55, -.86).castShadow = true;
+    box(hall, door, 18.35, .32, .22, 0, 5.34, .51);
+    box(hall, limestone, 18.9, .09, 3.55, 0, .045, .92).receiveShadow = true;
+    for (let j = -30; j <= 30; j++) {
+      box(hall, brass, .095, .24, .13, j * .295, 5.34, .65);
+    }
     box(hall, ivory, 18.4, .17, 1.02, 0, 5.31, .03);
     box(hall, brass, 18.3, .055, .91, 0, 5.12, .02);
     box(hall, stone, 18.7, .16, 2.4, 0, .08, .72);
@@ -724,6 +732,18 @@ export default function DeliveryScrollStage({ progress }) {
     for (let i = -2; i <= 2; i++) {
       const x = i * 3.5;
       box(hall, door, 2.5, 3.15, .1, x, 1.575, .31);
+      for (const side of [-1, 1]) {
+        const center = x + side * .605;
+        box(hall, litGlass, 1.09, 2.45, .04, center, 1.83, .39);
+        box(hall, bronze, .04, 2.45, .06, center, 1.83, .43);
+        box(hall, brass, .045, .55, .1, x + side * .135, 1.58, .47);
+        for (const y of [.59, 1.19, 2.4, 3.05]) {
+          box(hall, bronze, 1.14, .045, .06, center, y, .44);
+        }
+      }
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(1.45,.045,8,48,Math.PI), bronze);
+      trim.position.set(x, 3.15, .42);
+      hall.add(trim);
       const fan = new THREE.Mesh(new THREE.CircleGeometry(1.25, 40, 0, Math.PI), door);
       fan.position.set(x, 3.15, .37);
       hall.add(fan);
@@ -741,26 +761,85 @@ export default function DeliveryScrollStage({ progress }) {
       }
       box(hall, brass, 2.5, .06, .08, x, 3.15, .39);
     }
+    // Projecting entrance canopy, soffit lights and tapered planters.
+    box(hall, bronze, 4.45, .2, 2.38, 0, 4.86, 1.41).castShadow = true;
+    box(hall, door, 4.36, .36, .18, 0, 4.65, 2.48);
+    box(hall, ledMat, 4.4, .035, .2, 0, 4.47, 2.49);
+    for (const side of [-1,1]) {
+      box(hall, limestone,.28,4.4,.28,side*1.92,2.3,2.29).castShadow = true;
+      for (const y of [.42,4.32]) box(hall,bronze,.44,.33,.44,side*1.92,y,2.29);
+    }
     for (const x of [-8.5, -5.25, 5.25, 8.5]) {
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(.69, 16, 12), foliage);
-      crown.scale.y = 1.85;
-      crown.position.set(x, 1.82, 1.2);
-      hall.add(crown);
-      box(hall, brass, .85, .78, .85, x, .39, 1.2);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(.48,.32,.72,24), bronze);
+      pot.position.set(x,.52,1.34);
+      pot.castShadow = true;
+      hall.add(pot);
+      for (let tier = 0; tier < 3; tier++) {
+        const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(.62 - tier * .12, 1), foliage);
+        crown.scale.y = 1.14;
+        crown.position.set(x,1.36 + tier * .65,1.34);
+        crown.rotation.y = tier * .8;
+        crown.castShadow = true;
+        hall.add(crown);
+      }
     }
 
-    // Reach Stacker Loading Stacked Containers
+    // Raised central pavilion and matching corner towers above the entrance.
+    for (const x of [-7, 0, 7]) {
+      const center = x === 0;
+      const radius = center ? 2.2 : 1.24;
+      const roofY = center ? 7.52 : 6.92;
+      const width = radius*2.18;
+      box(hall,stone,width,roofY-5.86,2.35,x,(5.86+roofY)/2,-.38);
+      box(hall,door,width-.18,roofY-6.1,.14,x,(6+roofY)/2,.83);
+      for(let j=-3;j<=3;j++) {
+        box(hall,limestone,.085,roofY-6,.18,x+j*width/7,(6+roofY)/2,.97);
+      }
+      for(const y of [6, roofY]) {
+        box(hall,limestone,width+.38,.16,2.85,x,y,-.3);
+        box(hall,bronze,width+.46,.08,2.94,x,y+.1,-.3);
+      }
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(radius,40,20,0,Math.PI*2,0,Math.PI/2),limestone);
+      dome.position.set(x,roofY+.14,-.32);
+      dome.scale.y = .8;
+      hall.add(dome);
+      for(let k=0;k<12;k++) {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(radius+.014,.029,6,36,Math.PI),brass);
+        band.position.copy(dome.position);
+        band.scale.y = .8;
+        band.rotation.y = k*Math.PI/12;
+        hall.add(band);
+      }
+      const peak = new THREE.Mesh(new THREE.ConeGeometry(.18,.8,20),bronze);
+      peak.position.set(x,roofY+radius*.8+.49,-.32);
+      hall.add(peak);
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(.17,16,10),brass);
+      finial.position.set(x,roofY+radius*.8+.22,-.32);
+      hall.add(finial);
+    }
+    for(let j=0;j<3;j++) {
+      box(hall,limestone,6.4-j*.5,.07,1.95-j*.4,0,.035+j*.07,2.47-j*.2);
+    }
+    for(const side of [-1,1]) {
+      for(let i=0;i<4;i++) {
+        const x = side*(3.65+i*.97);
+        box(hall,bronze,.15,.76,.15,x,.38,3);
+        box(hall,ledMat,.2,.32,.2,x,.9,3);
+        box(hall,brass,.29,.07,.29,x,1.08,3);
+      }
+    }
+
+    // Reach stacker and factory
     // =========================================================================
     const outcomeGroup = new THREE.Group();
     outcomeGroup.visible = false;
     scene.add(outcomeGroup);
 
-    const { group: base, tex: baseTex } = createCorrugatedContainer(
-      LOAD.length, LOAD.height, LOAD.depth, "#142d47", darkMetalMat
-    );
-    disposableTex.push(baseTex);
-    base.position.y = HALF;
-    outcomeGroup.add(base);
+    const factory = new THREE.Group();
+    outcomeGroup.add(factory);
+    const dockHeight = 1.05;
+    buildWorkshop(factory, box, disposableTex, dockHeight);
+    batchFittings(factory);
 
     const stackerGroup = new THREE.Group();
     stackerGroup.position.set(-6.55, 0, DECK.lane / 2);
@@ -868,6 +947,11 @@ export default function DeliveryScrollStage({ progress }) {
     box(spreaderGroup, yellowMat, LOAD.length, .23, .25, 0, 0, 0);
     box(spreaderGroup, darkMetalMat, .56, .38, .54, -3.49, .07, 0);
 
+    const handover = createHandover({
+      truck:semiGroup, container:trailerBox, load:LOAD, deck:DECK, box,
+      batch:batchFittings, ease:smoothstep, metal:silverMat, dark:darkMetalMat,
+      white:trailerTopMat, gold:brass, red, light:ledMat,
+    });
     [hall, semiGroup, trailerBox, stackerGroup, spreaderGroup, ...semiWheels].forEach(batchFittings);
     semiGroup.children.filter(child => child.material === contactMat).forEach(child => { child.renderOrder = 3; });
     // Isolate yard materials so the background can dissolve without dimming the cab.
@@ -885,6 +969,9 @@ export default function DeliveryScrollStage({ progress }) {
     const render = (progress) => {
       setUiProgress(Math.round(progress * 10000) / 10000);
       const p = sceneTime(progress);
+      const unloading = unloadTime(progress);
+      const departure = 18 * smoothstep(.90,.986,unloading);
+      handover(unloading,departure);
       const { overhead, route } = journeyAt(p);
       const approach = smoothstep(0,.087,p);
       const engage = smoothstep(.081,.107,p);
@@ -895,25 +982,26 @@ export default function DeliveryScrollStage({ progress }) {
       const returnArm = smoothstep(.36,.39,p);
       const swing = smoothstep(.214,.285,p);
       const depart = smoothstep(.39,.505,p);
-      const travel = route * 118;
+      const travel = route * 118 + 9 * smoothstep(.87,.985,p);
       const bay = -9.8;
-      const truckX = bay - DECK.x + depart * 2.8;
+      const arrival = smoothstep(.176, .265, p);
+      const truckX = bay - DECK.x + depart * 2.8 - 26 * (1 - arrival);
       const pathZ = bend(travel);
       outcomeGroup.position.x = -travel;
       const yardOpacity = 1 - smoothstep(.39,.405,p);
       outcomeGroup.visible = yardOpacity > 0;
       yardMaterials.forEach(material => { material.opacity = yardOpacity; });
-      semiGroup.position.set(truckX, 0, DECK.lane + pathZ);
+      semiGroup.position.set(truckX + departure, 0, DECK.lane + pathZ);
       semiGroup.rotation.y = -headingAt(travel);
       const steering = headingAt(travel + 4.74) - headingAt(travel);
       semiWheels.forEach(w => {
         if (w.position.x > 4) w.rotation.y = -steering;
-        w.rotation.z = -(truckX + travel) / .45;
+        w.rotation.z = -(truckX + travel + departure) / .45;
       });
 
       // Back clear of the stack, steer forward through an arc, then reach across
       // the waiting trailer. The chassis and spreader have independent yaw.
-      const entry = -31 * (1 - approach);
+      const entry = -Math.max(31, camera.aspect * 16) * (1 - approach);
       const turn = 1.32 * (swing - returnArm * .38);
       const turnRadius = 2.84;
       const back = (bay - 1.55) * transfer;
@@ -928,7 +1016,7 @@ export default function DeliveryScrollStage({ progress }) {
 
       const loadX = bay * transfer + 1.6 * Math.sin(Math.PI * swing);
       const yaw = -.71 * Math.sin(Math.PI * swing);
-      const bottom = lerp(lerp(LOAD.height, 3.95, lift), DECK.top, lower);
+      const bottom = lerp(lerp(dockHeight, 3.95, lift), DECK.top, lower);
       const z = DECK.lane * swing;
       trailerBox.position.set(p < .338 ? loadX - truckX : DECK.x, bottom + HALF, z - DECK.lane);
       trailerBox.rotation.y = yaw;
@@ -951,10 +1039,10 @@ export default function DeliveryScrollStage({ progress }) {
       laneMaterials.forEach(material => { material.opacity = laneAlpha; });
       shadowFloor.material.opacity = .29 * (1 - laneAlpha);
 
-      hall.visible = travel > 80;
-      hall.position.set(truckX + 118 - travel, 0, DECK.lane - 6);
+      hall.visible = travel > 70;
+      hall.position.set(truckX + 119 - travel, 0, DECK.lane - 10.8);
 
-      frameDelivery(camera, p, {
+      frameDelivery(camera, p + unloading * .32, {
         truckX, lane: DECK.lane, follow: smoothstep(.39,.414,p),
         offset: pathZ, roadHeading: headingAt(travel), overhead,
       });
@@ -1032,9 +1120,14 @@ export default function DeliveryScrollStage({ progress }) {
   }, [progress]);
 
   if (uiProgress === null) return <h1 className="font-editorial px-8 pt-32 pb-10 text-5xl">Buffet stall delivery by road</h1>;
+  const unloading = unloadTime(uiProgress);
   const p = sceneTime(uiProgress);
   const { chapter } = journeyAt(p);
-  const [label, title, accent, caption] = CHAPTERS[chapter];
+  const [label, title, accent, caption] = unloading > .71
+    ? ["Arrival", "At the", "mandapam.", unloading > .956 ? "Your buffet stall is in place at the entrance." : "The counter rolls into place at the entrance."]
+    : unloading > .12
+    ? ["Arrival", "Unloading", "your stall.", "The rear doors open and the lift lowers your counter to the ground."]
+    : p < .166 ? ["Workshop", "At our", "factory.", "Your buffet stall starts its journey at our Coimbatore workshop."] : CHAPTERS[chapter];
 
   const panel = smoothstep(.398,.41,p) * (1 - smoothstep(.431,.44,p));
   const packing = clamp01((p - .674) / .132);
@@ -1048,13 +1141,13 @@ export default function DeliveryScrollStage({ progress }) {
     notesFade,
     smoothstep(.952,.985,p),
   ][chapter];
-  const heading = chapter === 3 ? smoothstep(.938,.97,p) :
+  const heading = chapter === 3 ? smoothstep(.946,.982,unloading) :
     chapter === 1 ? textFade * (1 - smoothstep(.567,.60,p)) : textFade;
 
   return (
-    <section className="h-[845svh]" aria-label="Road delivery from workshop to venue">
+    <section className="h-[1080svh]" aria-label="Road delivery from workshop to venue">
       <div className="delivery-scene sticky top-0 h-svh overflow-hidden" data-chapter={chapter} style={{ "--detail": detail, "--notes": notesFade, "--heading": heading }}>
-        <div className="delivery-type" aria-hidden="true" style={{ transform: "translateX(" + (8 - Math.max(0, p - .39)*116) + "vw)" }}>VIJAY BUFFET STALLS</div>
+        <div className="delivery-type" aria-hidden="true" style={{ transform: "translateX(" + (8 - Math.max(0, p - .39)*116) + "vw)", opacity: 1 - smoothstep(.84,.94,p) }}>VIJAY BUFFET STALLS</div>
         <div ref={mountRef} aria-hidden="true" className="absolute inset-0" />
         {panel > 0 && (
           <aside className="dispatch-load" aria-label="What travels with your stall"
@@ -1097,7 +1190,7 @@ export default function DeliveryScrollStage({ progress }) {
         </div>
         <div className="delivery-bottom">
           <span className="inline-flex items-center gap-2">
-            <ArrowDown size={16}/>{["Scroll to load the truck", "On the move", "Protected in transit", "Venue handover"][chapter]}
+            <ArrowDown size={16}/>{["Scroll to follow your stall", "On the move", "Protected in transit", unloading > .956 ? "Delivery complete" : "Venue handover"][chapter]}
           </span>
           <a href="#coverage"><MapPin size={15}/>{chapter===3?"Check your city":"Delivery areas"}<ArrowDown size={14}/></a>
         </div>

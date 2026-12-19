@@ -2,10 +2,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 
 export default function PreloaderCurtain() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(false), 1400);
+    const timer = setTimeout(() => setVisible(false), 650);
     return () => clearTimeout(timer);
   }, []);
 
@@ -18,7 +18,7 @@ export default function PreloaderCurtain() {
           animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
           exit={{
             clipPath: "ellipse(140% 0% at 50% 0%)",
-            transition: { duration: 0.85, ease: [0.77, 0, 0.175, 1] },
+            transition: { duration: 0.55, ease: [0.77, 0, 0.175, 1] },
           }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden"
           style={{
