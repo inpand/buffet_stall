@@ -7,8 +7,6 @@ import { Layers, Pause, Play, RotateCcw, Grid } from "lucide-react";
 const LENGTH_CONFIG = {
   "6ft": { scaleX: 0.72, chafers: 2, dims: "6 ft × 2.5 ft × 34\"", weight: "~95 kg" },
   "8ft": { scaleX: 0.88, chafers: 3, dims: "8 ft × 2.5 ft × 34\"", weight: "~125 kg" },
-  "12ft": { scaleX: 1.06, chafers: 5, dims: "12 ft × 2.5 ft × 34\"", weight: "~175 kg" },
-  "16ft": { scaleX: 1.28, chafers: 7, dims: "16 ft × 2.5 ft × 34\"", weight: "~230 kg" },
 };
 
 const CAMERA_PRESETS = {
@@ -744,7 +742,7 @@ export default function Customizer3DStage({
     }
   }, [finishId, lengthId, gradeId, ledId, includeNameBoard, includeInduction, cateringName]);
 
-  const lenInfo = LENGTH_CONFIG[lengthId] ?? LENGTH_CONFIG["12ft"];
+  const lenInfo = LENGTH_CONFIG[lengthId] ?? LENGTH_CONFIG["8ft"];
 
   const showPhoto = photo || unavailable;
   return <>

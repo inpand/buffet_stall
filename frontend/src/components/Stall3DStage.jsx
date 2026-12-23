@@ -1,3 +1,4 @@
+import { applyBrandLogo } from "./brandLogo";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -141,21 +142,13 @@ function makeGeoLatticeTex() {
   });
 }
 
-function makeStandeeTex() {
-  return createCanvasTex((ctx, w, h) => {
-    ctx.fillStyle = "#14100E";
+function makeBrandPlate(width, height, inset) {
+  const texture = createCanvasTex((ctx, w, h) => {
+    ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#F5B800";
-    ctx.lineWidth = 22;
-    ctx.strokeRect(18, 18, w - 36, h - 36);
-    ctx.fillStyle = "#FFF4D2";
-    ctx.font = "700 54px Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.fillText("VIJAY", w / 2, h / 2 - 28);
-    ctx.font = "700 32px sans-serif";
-    ctx.fillStyle = "#F5B800";
-    ctx.fillText("CATERING", w / 2, h / 2 + 28);
-  });
+  }, width, height);
+  applyBrandLogo(texture, width / 2, height / 2, width * inset, height * inset);
+  return texture;
 }
 
 // 5. Round Kiosk helpers (round_kiosk.jpg) — herringbone backlit jali skin, marble, faceted lamp, brand plaque
@@ -258,28 +251,6 @@ function makeFacetTex() {
     ctx.lineWidth = 16;
     ctx.strokeRect(0, 0, w, h);
   }, 512, 512);
-}
-
-function makeKioskLogoTex() {
-  return createCanvasTex((ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#3A2410");
-    g.addColorStop(1, "#1C0F06");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#E8BD52";
-    ctx.lineWidth = 8;
-    ctx.strokeRect(14, 14, w - 28, h - 28);
-    ctx.lineWidth = 2;
-    ctx.strokeRect(30, 30, w - 60, h - 60);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#F2C75C";
-    ctx.font = "italic 700 150px Georgia, serif";
-    ctx.fillText("Vijay", w / 2, h / 2 + 34);
-    ctx.font = "600 34px Georgia, serif";
-    ctx.fillStyle = "#FFE7A8";
-    ctx.fillText("BUFFET STALL  •  COIMBATORE", w / 2, h - 62);
-  }, 1024, 350);
 }
 
 // 6. Banquet line helpers (banquet_line.jpg) — ornate fan jali panels + damask red carpet
@@ -429,40 +400,6 @@ function makeDaisyTex() {
     ctx.fill();
     ctx.stroke();
   }, 256, 256);
-}
-
-function makePortalLogoTex() {
-  return createCanvasTex((ctx, w, h) => {
-    ctx.fillStyle = "#EFEDE6";
-    ctx.fillRect(0, 0, w, h);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#2B170A";
-    ctx.font = "italic 700 120px Georgia, serif";
-    ctx.fillText("Vijay", w / 2, h / 2 + 10);
-    ctx.font = "700 36px Georgia, serif";
-    ctx.fillText("CATERING", w / 2, h / 2 + 62);
-    ctx.fillRect(w / 2 - 120, h / 2 + 76, 240, 4);
-  }, 512, 256);
-}
-
-function makeMedallionTex() {
-  return createCanvasTex((ctx, w, h) => {
-    const g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
-    g.addColorStop(0, "#4A2A12");
-    g.addColorStop(1, "#1F0F05");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#FFF1C4";
-    ctx.font = "italic 700 170px Georgia, serif";
-    ctx.fillText("Vijay", w / 2, h / 2 + 10);
-    ctx.fillStyle = "#FFD97A";
-    ctx.font = "700 62px Georgia, serif";
-    ctx.fillText("CATERING", w / 2, h / 2 + 90);
-    ctx.fillRect(w / 2 - 150, h / 2 + 112, 300, 5);
-    ctx.font = "600 34px Georgia, serif";
-    ctx.fillText("COIMBATORE", w / 2, h / 2 + 160);
-  }, 512, 512);
 }
 
 // 8. Rose-gold line helpers (rosegold_line.png) — heart-cutout plates and lit wave panels
@@ -881,7 +818,7 @@ export default function Stall3DStage({ modelId, modelTitle }) {
     const mughalTex = makeMughalJaliTex();
     const mandalaTex = makeMughalMandalaTex();
     const geoTex = makeGeoLatticeTex();
-    const standeeTex = makeStandeeTex();
+    const standeeTex = makeBrandPlate(512, 512, 0.66);
 
     const floralMat = new THREE.MeshStandardMaterial({
       map: floralTex,
@@ -961,7 +898,7 @@ export default function Stall3DStage({ modelId, modelTitle }) {
       const bandTex = makeKioskJaliTex(4096, 128, 16);
       const pillarTex = makeKioskJaliTex(128, 1024, 1);
       const facetTex = makeFacetTex();
-      const logoTex = makeKioskLogoTex();
+      const logoTex = makeBrandPlate(1024, 350, 0.9);
       disposables.push(marbleTopTex, drumTex, bandTex, pillarTex, facetTex, logoTex);
 
       const glow = (tex, intensity) =>
@@ -1602,8 +1539,8 @@ export default function Stall3DStage({ modelId, modelTitle }) {
       starTex.wrapS = starTex.wrapT = THREE.RepeatWrapping;
       starTex.repeat.set(1.7, 1.7);
       const daisyTex = makeDaisyTex();
-      const logoTexP = makePortalLogoTex();
-      const medTex = makeMedallionTex();
+      const logoTexP = makeBrandPlate(512, 256, 0.9);
+      const medTex = makeBrandPlate(512, 512, 0.7);
       disposables.push(starTex, daisyTex, logoTexP, medTex);
 
       const starMat = registerPulse(

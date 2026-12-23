@@ -157,7 +157,7 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
         {/* Top Bar inside Book Stage */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-2">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#8B1A2B]/25 bg-[#8B1A2B]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8B1A2B]">
-            {activeCategoryLabel || "All Models"} · {stalls.length} Designs
+            {activeCategoryLabel || "All Models"}
           </span>
 
           {(isOpen || isBackCover) && (
@@ -259,9 +259,9 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
             </div>
 
             <div className="flex flex-col items-center">
-              <div className="h-20 w-20 rounded-full bg-white p-1.5 shadow-xl ring-2 ring-[#F5B800] overflow-hidden mb-5">
+              <div className="h-20 w-24 rounded-xl bg-white p-1.5 shadow-xl ring-2 ring-[#F5B800] overflow-hidden mb-5">
                 <img
-                  src="/images/vijay-logo.jpg"
+                  src="/images/vijay-ads.png"
                   alt="Vijay Buffet Stall"
                   className="h-full w-full object-contain"
                 />
@@ -273,7 +273,7 @@ export default function StallCatalogBook({ stalls, onSelectStall, activeCategory
                 VIJAY
               </h3>
               <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.28em] text-[#F5B800]">
-                Stall Catalog · {stalls.length} Models
+                Stall Catalog
               </p>
 
               <div className="h-px w-24 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent mt-4" />

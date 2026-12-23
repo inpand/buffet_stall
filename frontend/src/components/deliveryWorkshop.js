@@ -1,4 +1,5 @@
-﻿import * as THREE from "three";
+import { applyBrandLogo } from "./brandLogo";
+import * as THREE from "three";
 
 // The dock is centred on the spreader. Keep the lane at z=0 free for the loader.
 export function buildWorkshop(group, box, textures, dockHeight) {
@@ -156,11 +157,12 @@ export function buildWorkshop(group, box, textures, dockHeight) {
     ctx.shadowBlur = 5;
     ctx.fillStyle = "#fff9e9";
     ctx.font = "bold 142px Georgia";
-    ctx.fillText("VIJAY BUFFET STALLS",w/2,147);
+    ctx.fillText("VIJAY BUFFET STALLS",w/2+110,147,w-360);
     ctx.fillStyle = "#ffdb94";
     ctx.font = "bold 42px Arial";
-    ctx.fillText("M A N U F A C T U R I N G    •    C O I M B A T O R E",w/2,216);
+    ctx.fillText("M A N U F A C T U R I N G    •    C O I M B A T O R E",w/2+110,216,w-360);
   });
+  applyBrandLogo(sign, 152, 128, 240, 214);
   build(aluminium,10.84,1.43,.32,0,5.94,-2.52);
   build(new THREE.MeshBasicMaterial({map:sign,toneMapped:false}),10.74,1.34,.04,0,5.94,-2.34);
 }

@@ -44,9 +44,9 @@ export default function PreloaderCurtain() {
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex flex-col items-center text-center px-6"
           >
-            <div className="mb-5 flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-3xl border-2 border-[#F5B800] bg-white p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
+            <div className="mb-5 flex h-32 w-36 sm:h-36 sm:w-40 items-center justify-center rounded-3xl border-2 border-[#F5B800] bg-white p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
               <img
-                src="/images/vijay-logo.jpg"
+                src="/images/vijay-ads.png"
                 alt="Vijay Buffet Stall Logo"
                 className="h-full w-full object-contain"
               />

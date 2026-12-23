@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/images/vijay-ads.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?= htmlspecialchars($pageTitle ?? 'Admin', ENT_QUOTES) ?> · Vijay Buffet Stall Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -34,8 +35,8 @@
       <div>
         <!-- Brand Header -->
         <div class="flex items-center gap-3 px-6 py-6 border-b border-white/10">
-          <div class="h-11 w-11 rounded-full bg-white p-1 shadow-md ring-2 ring-[#F5B800] overflow-hidden shrink-0">
-            <img src="/images/vijay-logo.jpg" alt="Vijay Logo" class="h-full w-full object-contain" />
+          <div class="h-14 w-16 rounded-xl bg-white p-1 shadow-md ring-2 ring-[#F5B800] overflow-hidden shrink-0">
+            <img src="/images/vijay-ads.png" alt="Vijay Logo" class="h-full w-full object-contain" />
           </div>
           <div>
             <div class="font-editorial text-2xl font-bold tracking-wider leading-none text-white">VIJAY</div>
