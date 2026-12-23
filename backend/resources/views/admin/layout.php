@@ -44,17 +44,17 @@
           </div>
         </div>
 
-        <!-- Navigation -->
+        <!-- Navigation (Ordered to match Live Website Flow) -->
         <nav class="px-4 py-5 space-y-1.5 text-sm font-semibold">
           <?php
           $navItems = [
               ['id' => 'dashboard', 'href' => '/admin', 'label' => 'Dashboard', 'icon' => '◆'],
-              ['id' => 'stalls', 'href' => '/admin/stalls', 'label' => 'Stall Catalog', 'icon' => '✦'],
-              ['id' => 'site', 'href' => '/admin/site', 'label' => 'Hero & 3D Pricing', 'icon' => '★'],
-              ['id' => 'content', 'href' => '/admin/content', 'label' => 'Reviews & FAQs', 'icon' => '❝'],
-              ['id' => 'enquiries', 'href' => '/admin/enquiries', 'label' => 'Factory Enquiries', 'icon' => '✉'],
-              ['id' => 'quotes', 'href' => '/admin/quotes', 'label' => '3D Customizer Quotes', 'icon' => '◈'],
-              ['id' => 'settings', 'href' => '/admin/settings', 'label' => 'Brand & Settings', 'icon' => '⚙'],
+              ['id' => 'site', 'href' => '/admin/site', 'label' => '01 · Home Hero & Finishes', 'icon' => '★'],
+              ['id' => 'stalls', 'href' => '/admin/stalls', 'label' => '02 · Stall Catalog', 'icon' => '✦'],
+              ['id' => 'content', 'href' => '/admin/content', 'label' => '03 · Reviews & FAQs', 'icon' => '❝'],
+              ['id' => 'quotes', 'href' => '/admin/quotes', 'label' => '04 · 3D Studio Quotes', 'icon' => '◈'],
+              ['id' => 'enquiries', 'href' => '/admin/enquiries', 'label' => '05 · Factory Enquiries', 'icon' => '✉'],
+              ['id' => 'settings', 'href' => '/admin/settings', 'label' => '06 · Brand & Settings', 'icon' => '⚙'],
           ];
           foreach ($navItems as $item):
               $isActive = ($activeNav ?? '') === $item['id'];
@@ -79,7 +79,7 @@
           <div class="text-xs font-semibold text-white truncate"><?= htmlspecialchars($currentUser['full_name'] ?? 'Admin', ENT_QUOTES) ?></div>
         </div>
         <div class="flex items-center gap-2">
-          <a href="http://localhost:5173/stalls" target="_blank" rel="noreferrer"
+          <a href="/" target="_blank" rel="noreferrer"
              class="flex-1 text-center rounded-xl border border-[#D4AF37]/40 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#F5B800] hover:bg-white/10 transition">
             Live Site ↗
           </a>

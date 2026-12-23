@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace App;
+namespace App\Services;
 
 use PDO;
 use RuntimeException;
@@ -18,32 +18,65 @@ class Database
 
         $config = require __DIR__ . '/config.php';
         $db = $config['db'];
+        $isSqlite = false;
 
-        $serverDsn = sprintf('mysql:host=%s;port=%d;charset=%s', $db['host'], $db['port'], $db['charset']);
-        $pdo = new PDO($serverDsn, $db['user'], $db['pass'], [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
+        try {
+            $serverDsn = sprintf('mysql:host=%s;port=%d;charset=%s', $db['host'], $db['port'], $db['charset']);
+            $pdo = new PDO($serverDsn, $db['user'], $db['pass'], [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::ATTR_TIMEOUT => 1,
+            ]);
 
-        $dbName = preg_replace('/[^a-zA-Z0-9_]/', '', $db['name']);
-        if (getenv('DB_AUTO_SETUP') !== '0') {
-            $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $dbName = preg_replace('/[^a-zA-Z0-9_]/', '', $db['name']);
+            if (getenv('DB_AUTO_SETUP') !== '0') {
+                $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            }
+            $pdo->exec("USE `{$dbName}`");
+        } catch (\PDOException) {
+            // MySQL offline: seamlessly fall back to local SQLite so Admin & APIs work without XAMPP MySQL
+            $isSqlite = true;
+            $sqlitePath = database_path('buffstall.sqlite');
+            if (!is_file($sqlitePath)) {
+                touch($sqlitePath);
+            }
+            $pdo = new PDO('sqlite:' . $sqlitePath, null, null, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]);
         }
-        $pdo->exec("USE `{$dbName}`");
 
         self::$pdo = $pdo;
         if (getenv('DB_AUTO_SETUP') !== '0') {
-            self::migrate($pdo);
-            self::seed($pdo);
+            self::migrate($pdo, $isSqlite);
+            self::seed($pdo, $isSqlite);
         }
 
         return self::$pdo;
     }
 
-    private static function migrate(PDO $pdo): void
+    private static function migrate(PDO $pdo, bool $isSqlite = false): void
     {
-        $schemaFile = dirname(__DIR__) . '/database/schema.sql';
+        if ($isSqlite) {
+            $sqliteSql = <<<'SQL'
+                CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, full_name TEXT NOT NULL DEFAULT 'Vijay Factory Admin', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+                CREATE TABLE IF NOT EXISTS stalls (id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, tag TEXT NOT NULL DEFAULT '2026–27 Model', image TEXT NOT NULL, specs TEXT NOT NULL, grade TEXT NOT NULL, capacity TEXT NOT NULL, price TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+                CREATE TABLE IF NOT EXISTS enquiries (id INTEGER PRIMARY KEY AUTOINCREMENT, customer_name TEXT NOT NULL, city TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', stall_type TEXT NOT NULL, notes TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'New', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+                CREATE TABLE IF NOT EXISTS customizer_quotes (id INTEGER PRIMARY KEY AUTOINCREMENT, catering_name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', finish_name TEXT NOT NULL, length_label TEXT NOT NULL, steel_grade TEXT NOT NULL, led_mode TEXT NOT NULL, led_brightness INTEGER NOT NULL DEFAULT 85, include_name_board INTEGER NOT NULL DEFAULT 1, include_induction INTEGER NOT NULL DEFAULT 0, estimated_total INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'New', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+                CREATE TABLE IF NOT EXISTS settings (`key` TEXT PRIMARY KEY, `value` TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS hero_slides (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, subtitle TEXT NOT NULL, badge TEXT NOT NULL DEFAULT 'Featured', image TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, sort_order INTEGER NOT NULL DEFAULT 0);
+                CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, city TEXT NOT NULL, model TEXT NOT NULL, quote TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+                CREATE TABLE IF NOT EXISTS faqs (id INTEGER PRIMARY KEY AUTOINCREMENT, question TEXT NOT NULL, answer TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, sort_order INTEGER NOT NULL DEFAULT 0);
+                CREATE TABLE IF NOT EXISTS customizer_finishes (id TEXT PRIMARY KEY, name TEXT NOT NULL, tagline TEXT NOT NULL DEFAULT '', base_price INTEGER NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0);
+            SQL;
+            foreach (array_filter(array_map('trim', explode(';', $sqliteSql))) as $stmt) {
+                $pdo->exec($stmt);
+            }
+            return;
+        }
+
+        $schemaFile = base_path('database/schema.sql');
         if (is_file($schemaFile)) {
             $sql = (string) file_get_contents($schemaFile);
             foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) {
@@ -54,11 +87,11 @@ class Database
         }
     }
 
-    private static function seed(PDO $pdo): void
+    private static function seed(PDO $pdo, bool $isSqlite = false): void
     {
         $userCount = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
-        $initialPassword = getenv('ADMIN_INITIAL_PASSWORD');
-        if ($userCount === 0 && $initialPassword !== false && trim($initialPassword) !== '') {
+        $initialPassword = env('ADMIN_INITIAL_PASSWORD', getenv('ADMIN_INITIAL_PASSWORD') ?: '');
+        if ($userCount === 0 && is_string($initialPassword) && trim($initialPassword) !== '') {
             $stmt = $pdo->prepare('INSERT INTO users (username, password_hash, full_name) VALUES (:u, :p, :n)');
             $stmt->execute([
                 ':u' => 'admin',
@@ -69,7 +102,7 @@ class Database
 
         $stallCount = (int) $pdo->query('SELECT COUNT(*) FROM stalls')->fetchColumn();
         if ($stallCount === 0) {
-            $seedFile = dirname(__DIR__) . '/storage/seed_stalls.json';
+            $seedFile = base_path('storage/seed_stalls.json');
             if (is_file($seedFile)) {
                 $items = json_decode((string) file_get_contents($seedFile), true);
                 if (!is_array($items)) {
@@ -104,13 +137,14 @@ class Database
             'address' => 'Ramasamy St, near SIHS Colony Rd, Neelikonampalayam, Coimbatore, Tamil Nadu 641014',
             'instagram_handle' => '@vijay_bufftstall_manufacturing',
         ];
-        $stmt = $pdo->prepare('INSERT IGNORE INTO settings (`key`, `value`) VALUES (:k, :v)');
+        $insertIgnore = $isSqlite ? 'INSERT OR IGNORE' : 'INSERT IGNORE';
+        $stmt = $pdo->prepare($insertIgnore . ' INTO settings (`key`, `value`) VALUES (:k, :v)');
         foreach ($defaults as $k => $v) {
             $stmt->execute([':k' => $k, ':v' => $v]);
         }
 
         // Seed hero slides, customizer finishes, FAQs, and client reviews
-        $siteFile = dirname(__DIR__) . '/storage/seed_site.json';
+        $siteFile = base_path('storage/seed_site.json');
         $siteData = is_file($siteFile) ? (json_decode((string) file_get_contents($siteFile), true) ?: []) : [];
 
         if ((int) $pdo->query('SELECT COUNT(*) FROM hero_slides')->fetchColumn() === 0 && !empty($siteData['hero_models'])) {

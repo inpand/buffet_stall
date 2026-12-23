@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace App;
+namespace App\Http\Controllers;
+
+use App\Services\Database;
 
 class ApiController
 {
@@ -18,69 +20,116 @@ class ApiController
 
     public static function health(): void
     {
-        $pdo = Database::connection();
-        $stallsCount = (int) $pdo->query('SELECT COUNT(*) FROM stalls WHERE is_active = 1')->fetchColumn();
-        self::json([
-            'ok' => true,
-            'service' => 'Vijay Buffet Stall PHP Backend',
-            'php' => PHP_VERSION,
-            'active_stalls' => $stallsCount,
-        ]);
+        try {
+            $pdo = Database::connection();
+            $stallsCount = (int) $pdo->query('SELECT COUNT(*) FROM stalls WHERE is_active = 1')->fetchColumn();
+            self::json([
+                'ok' => true,
+                'service' => 'Vijay Buffet Stall Laravel Backend',
+                'php' => PHP_VERSION,
+                'db' => 'connected',
+                'active_stalls' => $stallsCount,
+            ]);
+        } catch (\Throwable $e) {
+            self::json([
+                'ok' => false,
+                'service' => 'Vijay Buffet Stall Laravel Backend',
+                'php' => PHP_VERSION,
+                'db' => 'offline',
+                'error' => 'MySQL is offline on 127.0.0.1:3306',
+            ], 503);
+        }
     }
 
     public static function getStalls(): void
     {
-        $pdo = Database::connection();
         $category = trim((string) ($_GET['category'] ?? 'all'));
         $q = trim((string) ($_GET['q'] ?? ''));
 
-        $sql = 'SELECT id, title, category, tag, image, specs, grade, capacity, price FROM stalls WHERE is_active = 1';
-        $params = [];
+        try {
+            $pdo = Database::connection();
+            $sql = 'SELECT id, title, category, tag, image, specs, grade, capacity, price FROM stalls WHERE is_active = 1';
+            $params = [];
 
-        if ($category !== '' && $category !== 'all') {
-            $sql .= ' AND category = :category';
-            $params[':category'] = $category;
+            if ($category !== '' && $category !== 'all') {
+                $sql .= ' AND category = :category';
+                $params[':category'] = $category;
+            }
+            if ($q !== '') {
+                $sql .= ' AND (LOWER(title) LIKE :q OR LOWER(specs) LIKE :q OR LOWER(grade) LIKE :q)';
+                $params[':q'] = '%' . strtolower($q) . '%';
+            }
+
+            $sql .= ' ORDER BY sort_order ASC, created_at DESC';
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            $stalls = $stmt->fetchAll();
+
+            self::json([
+                'ok' => true,
+                'count' => count($stalls),
+                'stalls' => $stalls,
+            ]);
+        } catch (\Throwable) {
+            $seedFile = base_path('storage/seed_stalls.json');
+            $stalls = is_file($seedFile) ? (json_decode((string) file_get_contents($seedFile), true) ?: []) : [];
+            if ($category !== '' && $category !== 'all') {
+                $stalls = array_values(array_filter($stalls, fn ($s) => ($s['category'] ?? '') === $category));
+            }
+            if ($q !== '') {
+                $ql = strtolower($q);
+                $stalls = array_values(array_filter($stalls, fn ($s) =>
+                    str_contains(strtolower((string) ($s['title'] ?? '')), $ql)
+                    || str_contains(strtolower((string) ($s['specs'] ?? '')), $ql)
+                    || str_contains(strtolower((string) ($s['grade'] ?? '')), $ql)
+                ));
+            }
+            self::json([
+                'ok' => true,
+                'source' => 'seed_fallback',
+                'count' => count($stalls),
+                'stalls' => $stalls,
+            ]);
         }
-        if ($q !== '') {
-            $sql .= ' AND (LOWER(title) LIKE :q OR LOWER(specs) LIKE :q OR LOWER(grade) LIKE :q)';
-            $params[':q'] = '%' . strtolower($q) . '%';
-        }
-
-        $sql .= ' ORDER BY sort_order ASC, created_at DESC';
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($params);
-        $stalls = $stmt->fetchAll();
-
-        self::json([
-            'ok' => true,
-            'count' => count($stalls),
-            'stalls' => $stalls,
-        ]);
     }
 
     public static function getSiteData(): void
     {
-        $pdo = Database::connection();
+        try {
+            $pdo = Database::connection();
 
-        $settingsRows = $pdo->query('SELECT `key`, `value` FROM settings')->fetchAll();
-        $brand = [];
-        foreach ($settingsRows as $row) {
-            $brand[$row['key']] = $row['value'];
+            $settingsRows = $pdo->query('SELECT `key`, `value` FROM settings')->fetchAll();
+            $brand = [];
+            foreach ($settingsRows as $row) {
+                $brand[$row['key']] = $row['value'];
+            }
+
+            $heroSlides = $pdo->query('SELECT id, title, subtitle, badge, image FROM hero_slides WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+            $reviews = $pdo->query('SELECT id, name, city, model, quote FROM reviews WHERE is_active = 1 ORDER BY id DESC')->fetchAll();
+            $faqs = $pdo->query('SELECT id, question AS q, answer AS a FROM faqs WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+            $finishes = $pdo->query('SELECT id, name, tagline, base_price AS basePrice FROM customizer_finishes ORDER BY sort_order ASC')->fetchAll();
+
+            self::json([
+                'ok' => true,
+                'brand' => $brand,
+                'hero_slides' => $heroSlides,
+                'reviews' => $reviews,
+                'faqs' => $faqs,
+                'customizer_finishes' => $finishes,
+            ]);
+        } catch (\Throwable) {
+            $seedFile = base_path('storage/seed_site.json');
+            $seed = is_file($seedFile) ? (json_decode((string) file_get_contents($seedFile), true) ?: []) : [];
+            self::json([
+                'ok' => true,
+                'source' => 'seed_fallback',
+                'brand' => $seed['settings'] ?? [],
+                'hero_slides' => $seed['hero_slides'] ?? [],
+                'reviews' => $seed['reviews'] ?? [],
+                'faqs' => $seed['faqs'] ?? [],
+                'customizer_finishes' => $seed['customizer_finishes'] ?? [],
+            ]);
         }
-
-        $heroSlides = $pdo->query('SELECT id, title, subtitle, badge, image FROM hero_slides WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
-        $reviews = $pdo->query('SELECT id, name, city, model, quote FROM reviews WHERE is_active = 1 ORDER BY id DESC')->fetchAll();
-        $faqs = $pdo->query('SELECT id, question AS q, answer AS a FROM faqs WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
-        $finishes = $pdo->query('SELECT id, name, tagline, base_price AS basePrice FROM customizer_finishes ORDER BY sort_order ASC')->fetchAll();
-
-        self::json([
-            'ok' => true,
-            'brand' => $brand,
-            'hero_slides' => $heroSlides,
-            'reviews' => $reviews,
-            'faqs' => $faqs,
-            'customizer_finishes' => $finishes,
-        ]);
     }
 
     public static function createEnquiry(): void
