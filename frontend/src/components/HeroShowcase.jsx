@@ -92,13 +92,6 @@ export default function HeroShowcase() {
               Coimbatore.
             </h1>
 
-            <p className="text-sm sm:text-[15px] text-white/75 leading-relaxed text-justify">
-              Choose a flagship stall below to watch it assemble in real time —
-              from 18G lockable castors and certified SS 304 serving decks to
-              in-house CNC laser-cut jali arches, warm IP65 LEDs, and brass
-              chafing dishes.
-            </p>
-
             {/* Primary CTAs */}
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
               <Link

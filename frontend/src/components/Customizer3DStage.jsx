@@ -157,7 +157,7 @@ function makeNameBoardTex(text, glowHex) {
       ctx.shadowColor = glowHex;
       ctx.shadowBlur = 22;
       ctx.fillStyle = "#FFF9E6";
-      ctx.fillText((text || "VIJAY CATERING").toUpperCase().slice(0, 22), w / 2, h / 2, w - 42);
+      ctx.fillText((text || "TAMIL CATERING").toUpperCase().slice(0, 22), w / 2, h / 2, w - 42);
     },
     1024,
     256
@@ -252,9 +252,9 @@ export default function Customizer3DStage({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.32;
+    renderer.toneMappingExposure = 1.22;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
@@ -285,6 +285,7 @@ export default function Customizer3DStage({
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(width < 600 ? 1024 : 2048, width < 600 ? 1024 : 2048);
     keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
     const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.9);
@@ -299,26 +300,53 @@ export default function Customizer3DStage({
     ledPoint.position.set(0, 1.05, 1.5);
     scene.add(ledPoint);
 
-    // CAD Studio Floor + Subtle Blueprint Grid
+    // Studio Floor + Royal Crimson Banquet Carpet Runner + Subtle Grid
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(14, 64),
-      new THREE.MeshStandardMaterial({ color: 0x15161d, metalness: 0.15, roughness: 0.65 })
+      new THREE.MeshStandardMaterial({ color: 0x120e13, metalness: 0.22, roughness: 0.58 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
+    const carpet = new THREE.Mesh(
+      new THREE.BoxGeometry(6.8, 0.015, 2.7),
+      new THREE.MeshStandardMaterial({ color: 0x6e1322, roughness: 0.85, metalness: 0.05 })
+    );
+    carpet.position.set(0, 0.008, 0.25);
+    carpet.receiveShadow = true;
+    scene.add(carpet);
+
+    const carpetTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(6.92, 0.01, 2.82),
+      new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.4, metalness: 0.75 })
+    );
+    carpetTrim.position.set(0, 0.004, 0.25);
+    scene.add(carpetTrim);
+
     const grid = new THREE.GridHelper(12, 24, 0x8b1a2b, 0x262833);
-    grid.position.y = 0.005;
-    grid.material.opacity = 0.42;
+    grid.position.y = 0.002;
+    grid.material.opacity = 0.28;
     grid.material.transparent = true;
     scene.add(grid);
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    const ssMat = new THREE.MeshStandardMaterial({ color: 0xdce2e8, metalness: 0.92, roughness: 0.16 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xe5b84b, metalness: 0.92, roughness: 0.18 });
+    const ssMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe6ebf0,
+      metalness: 0.94,
+      roughness: 0.14,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.1,
+    });
+    const goldMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf0be46,
+      metalness: 0.94,
+      roughness: 0.14,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.1,
+    });
     const ledStripMat = new THREE.MeshBasicMaterial({ color: 0xffd76a });
 
     const floralTex = makeFloralTex();
