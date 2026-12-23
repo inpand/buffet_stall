@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
+import TopBrandBanner from "../components/TopBrandBanner";
 import HeroShowcase from "../components/HeroShowcase";
 import AboutHomeSection from "../components/AboutHomeSection";
 import StallRailSection from "../components/StallRailSection";
@@ -16,6 +17,7 @@ export default function HomePage() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
     >
+      <TopBrandBanner />
       <HeroShowcase />
       <AboutHomeSection />
       <StallRailSection />
