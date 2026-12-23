@@ -1,17 +1,26 @@
 <?php
 declare(strict_types=1);
 
-namespace App;
+namespace App\Http\Controllers;
+
+use App\Services\Auth;
+use App\Services\Database;
 
 class AdminController
 {
     private static function render(string $view, array $data = []): void
     {
-        $pdo = Database::connection();
-        $settingsRows = $pdo->query('SELECT `key`, `value` FROM settings')->fetchAll();
         $settings = [];
-        foreach ($settingsRows as $row) {
-            $settings[$row['key']] = $row['value'];
+        try {
+            $pdo = Database::connection();
+            $settingsRows = $pdo->query('SELECT `key`, `value` FROM settings')->fetchAll();
+            foreach ($settingsRows as $row) {
+                $settings[$row['key']] = $row['value'];
+            }
+        } catch (\Throwable $e) {
+            if ($view !== 'login') {
+                throw $e;
+            }
         }
 
         extract($data, EXTR_SKIP);
@@ -20,7 +29,7 @@ class AdminController
         $flash = $_SESSION['flash'] ?? null;
         unset($_SESSION['flash']);
 
-        $viewFile = dirname(__DIR__) . '/views/' . $view . '.php';
+        $viewFile = resource_path('views/admin/' . $view . '.php');
         if ($view === 'login') {
             require $viewFile;
             exit;
@@ -30,7 +39,7 @@ class AdminController
         require $viewFile;
         $content = ob_get_clean();
 
-        require dirname(__DIR__) . '/views/layout.php';
+        require resource_path('views/admin/layout.php');
         exit;
     }
 
@@ -189,7 +198,7 @@ class AdminController
                     'image/webp' => 'webp',
                 ];
                 if (isset($mimeToExt[$mime])) {
-                    $uploadDir = dirname(__DIR__) . '/public/uploads/stalls';
+                    $uploadDir = public_path('uploads/stalls');
                     if (!is_dir($uploadDir)) {
                         mkdir($uploadDir, 0775, true);
                     }
@@ -210,7 +219,7 @@ class AdminController
                 UPDATE stalls
                 SET title = :title, category = :category, tag = :tag, image = :image,
                     specs = :specs, grade = :grade, capacity = :capacity, price = :price,
-                    is_active = :is_active, updated_at = NOW()
+                    is_active = :is_active, updated_at = CURRENT_TIMESTAMP
                 WHERE id = :id
             SQL);
             $stmt->execute([
@@ -260,7 +269,7 @@ class AdminController
         $id = trim((string) ($_POST['id'] ?? ''));
         if ($id !== '') {
             $pdo = Database::connection();
-            $pdo->prepare("UPDATE stalls SET is_active = CASE WHEN is_active = 1 THEN 0 ELSE 1 END, updated_at = NOW() WHERE id = :id")
+            $pdo->prepare("UPDATE stalls SET is_active = CASE WHEN is_active = 1 THEN 0 ELSE 1 END, updated_at = CURRENT_TIMESTAMP WHERE id = :id")
                 ->execute([':id' => $id]);
             self::setFlash('success', 'Stall visibility updated.');
         }
@@ -413,7 +422,7 @@ class AdminController
         $finishes = $pdo->query('SELECT * FROM customizer_finishes ORDER BY sort_order ASC')->fetchAll();
 
         self::render('site_manager', [
-            'pageTitle' => 'Hero Slides & 3D Pricing',
+            'pageTitle' => 'Home Hero Slides & 3D Finishes',
             'activeNav' => 'site',
             'heroSlides' => $heroSlides,
             'finishes' => $finishes,
@@ -446,7 +455,7 @@ class AdminController
             $mime = (string) $finfo->file($_FILES['image_file']['tmp_name']);
             $mimeToExt = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
             if (isset($mimeToExt[$mime])) {
-                $uploadDir = dirname(__DIR__) . '/public/uploads/hero';
+                $uploadDir = public_path('uploads/hero');
                 if (!is_dir($uploadDir)) {
                     mkdir($uploadDir, 0775, true);
                 }

@@ -37,7 +37,7 @@
                 <?php endif; ?>
               </td>
               <td class="px-5 py-4 font-editorial text-xl font-bold text-[#8B1A2B] whitespace-nowrap">
-                ₹<?= number_format((int) $q['estimated_total']) ?>
+                <?= (int) $q['estimated_total'] > 0 ? '₹' . number_format((int) $q['estimated_total']) : 'Custom Spec' ?>
               </td>
               <td class="px-5 py-4">
                 <form method="POST" action="/admin/quotes/status">
