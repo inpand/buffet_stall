@@ -97,7 +97,7 @@ export const HERO_HOTSPOTS = [
 ];
 
 export const STALL_CATEGORIES = [
-  { id: "all", label: "All Stalls (24)" },
+  { id: "all", label: "All Stalls" },
   { id: "2026_2027", label: "2026–27 New Models" },
   { id: "premium", label: "Premium Arch Stalls" },
   { id: "name_board", label: "LED Name Boards" },

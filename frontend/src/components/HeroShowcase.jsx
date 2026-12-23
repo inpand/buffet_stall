@@ -60,7 +60,7 @@ export default function HeroShowcase() {
             className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F5B800]"
           >
             <span className="h-2 w-2 rounded-full bg-[#F5B800]" />
-            <span>Vijay Buffet Stall Manufacturing • Est. Coimbatore</span>
+            <span>Vijay Buffet Stall Manufacturing • Coimbatore</span>
           </motion.div>
 
           <motion.a
@@ -105,7 +105,7 @@ export default function HeroShowcase() {
                 to="/stalls"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C8102E] px-5 py-3 sm:py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#C8102E]/25 transition hover:bg-[#8B1A2B] hover:scale-[1.02]"
               >
-                <span>Explore 24 Stalls</span>
+                <span>Explore All Stalls</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
               <Link

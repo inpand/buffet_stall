@@ -24,7 +24,7 @@ export default function HomePage() {
           to="/stalls"
           className="inline-flex items-center gap-2 rounded-full bg-[#141416] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:bg-[#8B1A2B]"
         >
-          <span>View All 24 Models &amp; Engineering Specs</span>
+          <span>View All Models &amp; Engineering Specs</span>
           <ArrowUpRight className="h-4 w-4" />
         </Link>
       </div>

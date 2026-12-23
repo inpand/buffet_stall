@@ -89,7 +89,7 @@ export default function StallsPage() {
           {/* Quick facts */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             {[
-              [`${catalogStalls.length}`, "Designs"],
+              ["Custom", "Sizes & Layouts"],
               ["304", "Food-grade SS"],
               ["10–14", "Days dispatch"],
               ["Pan-South", "India delivery"],
